@@ -78,72 +78,11 @@
 
 <a id="program-architecture"></a>
 
-### 程序架构图
+### 程序模块与数据流
 
-图中用源码文件标出各服务的入口，箭头标注模块之间传递的数据或调用的接口。
+[![程序模块与数据流：底盘经串口提供遥测，巡检服务触发双摄取证并生成报告，ROS 2 使用雷达和里程计建图定位](docs/img/program-data-flow.png)](docs/img/program-data-flow.png)
 
-```mermaid
-flowchart TD
-    subgraph UI["车载交互"]
-        Browser["Chromium · pi/www/"]
-    end
-    subgraph APP["树莓派宿主机 · Python 服务"]
-        Flow["manual_flow.py · 巡检步骤"]
-        Sensor["sensor_reader.py · 串口桥接"]
-        Camera["cam_stream.py · 顶板相机"]
-        Relay["mjpeg_relay.py · 侧壁预览"]
-        Defect["defect_service.py · 缺陷检测"]
-        Report["report_page.py · 报告生成"]
-        Store[("SQLite 记录与本地图像")]
-        Calib["calib.py / calib_server.py · 里程计标定"]
-    end
-    subgraph ROS["ROS 2 Jazzy 容器 · stack_inner.sh"]
-        Odom["wheel_odom.py · 轮速里程计"]
-        Carto["Cartographer · 建图与定位"]
-        Export["map_to_pgm.py · 栅格地图导出"]
-        Pose["pose_log.py · 位姿日志"]
-    end
-    subgraph HW["设备与固件"]
-        STM["STM32 · main.c / Modules"]
-        Lidar["LD14P 激光雷达"]
-        TopCam["IMX219 顶板相机"]
-        SideCam["USB 侧壁相机"]
-    end
-
-    Browser -->|"巡检操作"| Flow
-    Flow -->|"/capture 与 /speak"| Defect
-    Browser -->|"查询 HTML / PDF"| Defect
-    Defect -->|"渲染 HTML"| Report
-    Defect -->|"写入检测记录和图片"| Store
-    Store -->|"读取检测记录"| Report
-    TopCam --> Camera
-    Camera -->|"顶板抓拍"| Defect
-    SideCam --> Relay
-    Relay -->|"MJPEG 预览"| Browser
-    SideCam -.->|"部署时指定 MJPEG 取证源"| Defect
-    STM <-->|"UART 遥测与指令"| Sensor
-    Sensor -->|"/data"| Browser
-    Sensor -->|"/data"| Calib
-    Sensor -->|"/data"| Odom
-    Odom -->|"/odom 与 TF"| Carto
-    Lidar -->|"驱动发布 /scan"| Carto
-    Carto -->|"/map"| Export
-    Carto -->|"TF"| Pose
-```
-
-### 主要数据链路
-
-1. **底盘控制与遥测**
-   STM32 读取编码器和温度、光照、气敏、距离传感器，执行左右履带速度控制，并通过串口上报数据。树莓派的 `sensor_reader.py` 将遥测转换成 `/data` JSON，也能通过 `/cmd` 向底盘转发速度指令。底盘的遥控指令超时保护约为 600 ms。
-
-2. **里程计、建图与定位**
-   `wheel_odom.py` 从 `/data` 读取左右轮速，使用标定后的每米计数和有效轨距积分位姿，发布 ROS 2 `/odom`，并可广播 `odom → base_link` TF。Cartographer 使用 LD14P 的 `/scan` 进行 2D 建图与定位。地图通过 `/map` 发布为 2 cm 分辨率的栅格，建图状态可保存为 `.pbstream`，栅格可导出为 PGM 和 JSON。定位与短距离坐标闭环也可单独验证。
-
-3. **相机预览与裂缝取证**
-   顶板 IMX219 通过 Picamera2 提供 MJPEG 和 JPEG 快照，侧壁 USB 摄像头通过 FFmpeg 提供 MJPEG。两路预览供车载界面查看。侧壁取证流由缺陷服务的 `USB_STREAM_URL` 指定，默认使用 `8007/stream`。若使用仓库中的 MJPEG 转发服务作为取证源，需将其指向 `8013/stream`。到点按下拍照按钮后，巡检流程服务请求缺陷服务取图，随后执行裂缝推理、图像标注和宽度估计。缺陷服务把结构化记录写入 SQLite，把原图和标注图保存在本地。
-
-4. **巡检交互与报告**
-   `manual_flow.py` 组织开始巡检、进巷、两处拍照、抵达尽头和结束六个步骤，并触发对应的语音提示。`report_page.py` 使用缺陷记录生成 HTML 报告，`defect_service.py` 提供报告查询和 PDF 导出，PDF 由 Chromium 无头打印生成。仓库还包含使用 Vosk 的离线关键词识别服务，可独立测试语音事件。
+*点击图片可查看原图。源码入口、服务端口和部署依赖见下方说明。*
 
 <a id="tech-stack"></a>
 
