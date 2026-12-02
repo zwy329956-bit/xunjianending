@@ -80,9 +80,9 @@
 
 ### 程序模块与数据流
 
-[![程序模块与数据流：底盘经串口提供遥测，巡检服务触发双摄取证并生成报告，ROS 2 使用雷达和里程计建图定位](docs/img/program-data-flow.png)](docs/img/program-data-flow.png)
+[![程序模块与数据流：底盘经串口提供遥测，巡检服务触发双摄取证并生成报告，ROS 2 使用雷达和里程计建图定位](docs/img/program-data-flow-desktop.png)](docs/img/program-data-flow-desktop.png)
 
-*点击图片可查看原图。源码入口、服务端口和部署依赖见下方说明。*
+[查看电脑横版原图](docs/img/program-data-flow-desktop.png) · [查看手机竖版](docs/img/program-data-flow.png)
 
 <a id="tech-stack"></a>
 
