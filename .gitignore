@@ -16,7 +16,7 @@
 *.tar
 *.gz
 
-# 图片默认不入库（体积大）；面向评委的关键图放 docs/img/ 并显式添加
+# 图片：默认不入库（体积大、含现场信息），只放行 README 用到的几张
 *.png
 *.jpg
 *.jpeg
@@ -26,6 +26,10 @@
 *.pbstream
 *.pgm
 *.mp4
+!docs/img/*.png
+!docs/img/*.jpg
+!docs/img/*.svg
+!assets/*.pgm
 
 # 运行期与凭据
 __pycache__/
