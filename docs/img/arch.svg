@@ -4,7 +4,7 @@
 <rect x="24" y="20" width="44" height="44" rx="10" fill="#392f1e" stroke="#f5bd59"/>
 <text x="46" y="49" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="20" font-weight="700" fill="#f5bd59" text-anchor="middle">轮</text>
 <text x="82" y="40" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="20" font-weight="700" fill="#f4f2ed" text-anchor="start">巷道巡检小车 · 系统架构</text>
-<text x="82" y="57" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="400" fill="#adada6" text-anchor="start">STM32 实时控制 + 树莓派5 自主定位导航 + 双摄识别 + 车载屏报告</text>
+<text x="82" y="57" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="400" fill="#adada6" text-anchor="start">STM32 底盘控制 · 树莓派 5 建图定位、双摄取证与报告</text>
 <circle cx="1048" cy="34" r="4" fill="#8dd5a9"/>
 <text x="880" y="38" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="400" fill="#8dd5a9" text-anchor="start">分层解耦 · 每层可独立验证</text>
 <rect x="24" y="88" width="1132" height="104" rx="10" fill="#201e1b" stroke="#433d34" stroke-width="1.4"/>
@@ -51,9 +51,9 @@
 <line x1="250" y1="362" x2="246" y2="362" stroke="#f5bd59" stroke-width="2" marker-end="url(#ah)"/>
 <line x1="452" y1="362" x2="496" y2="362" stroke="#adada6" stroke-width="2" marker-end="url(#ah)"/>
 <text x="44" y="416" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" fill="#8dd5a9" text-anchor="start">验证记录</text>
-<text x="110" y="416" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="400" fill="#adada6" text-anchor="start">静止重复性 ±1.5 cm / ±0.6°    ·    直线里程误差 0.8%    ·    巷道直行横向误差 ≤5 cm</text>
-<text x="44" y="440" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" fill="#f5bd59" text-anchor="start">关键约束</text>
-<text x="110" y="440" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="400" fill="#adada6" text-anchor="start">连续差速转向仅 ~0.5°/s，因此必须“点停 + 原地转正”；雷达量程锁 3 m 防匹配发散</text>
+<text x="110" y="416" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="400" fill="#adada6" text-anchor="start">静止定位与短距离去程分别验证</text>
+<text x="44" y="440" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" fill="#f5bd59" text-anchor="start">验证边界</text>
+<text x="110" y="440" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="400" fill="#adada6" text-anchor="start">全自主往返未验收</text>
 <rect x="700" y="216" width="456" height="244" rx="10" fill="#201e1b" stroke="#433d34" stroke-width="1.4"/>
 <rect x="716" y="232" width="4" height="14" rx="2" fill="#f5bd59"/>
 <text x="728" y="243" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="600" fill="#f4f2ed" text-anchor="start">识别与交互层</text>
@@ -97,22 +97,19 @@
 <rect x="24" y="620" width="1132" height="108" rx="12" fill="#392f1e" stroke="#f5bd59" stroke-width="1.4"/>
 <rect x="40" y="636" width="4" height="14" rx="2" fill="#f5bd59"/>
 <text x="52" y="647" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="600" fill="#f5bd59" text-anchor="start">作业闭环</text>
-<rect x="52" y="662" width="54" height="34" rx="17" fill="#282521"/>
-<text x="79" y="684" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="400" fill="#f4f2ed" text-anchor="middle">建图</text>
-<text x="118" y="684" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="15" font-weight="400" fill="#f5bd59" text-anchor="middle">→</text>
-<rect x="132" y="662" width="54" height="34" rx="17" fill="#282521"/>
-<text x="159" y="684" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="400" fill="#f4f2ed" text-anchor="middle">定位</text>
-<text x="198" y="684" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="15" font-weight="400" fill="#f5bd59" text-anchor="middle">→</text>
-<rect x="212" y="662" width="96" height="34" rx="17" fill="#282521"/>
-<text x="260" y="684" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="400" fill="#f4f2ed" text-anchor="middle">按坐标行驶</text>
-<text x="320" y="684" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="15" font-weight="400" fill="#f5bd59" text-anchor="middle">→</text>
-<rect x="334" y="662" width="152" height="34" rx="17" fill="#282521"/>
-<text x="410" y="684" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="400" fill="#f4f2ed" text-anchor="middle">采集（顶板/侧壁）</text>
-<text x="498" y="684" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="15" font-weight="400" fill="#f5bd59" text-anchor="middle">→</text>
-<rect x="512" y="662" width="54" height="34" rx="17" fill="#282521"/>
-<text x="539" y="684" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="400" fill="#f4f2ed" text-anchor="middle">识别</text>
-<text x="578" y="684" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="15" font-weight="400" fill="#f5bd59" text-anchor="middle">→</text>
-<rect x="592" y="662" width="54" height="34" rx="17" fill="#282521"/>
-<text x="619" y="684" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="400" fill="#f4f2ed" text-anchor="middle">报告</text>
-<text x="40" y="714" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="400" fill="#adada6" text-anchor="start">每一环都有实测数据：里程 0.6% · 定位 ±1.5 cm · 直行 ≤5 cm · 识别 1.3~4.5 s</text>
+<rect x="52" y="662" width="82" height="34" rx="17" fill="#282521"/>
+<text x="93" y="684" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="400" fill="#f4f2ed" text-anchor="middle">人工遥控</text>
+<text x="146" y="684" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="15" font-weight="400" fill="#f5bd59" text-anchor="middle">→</text>
+<rect x="160" y="662" width="82" height="34" rx="17" fill="#282521"/>
+<text x="201" y="684" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="400" fill="#f4f2ed" text-anchor="middle">到点停车</text>
+<text x="254" y="684" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="15" font-weight="400" fill="#f5bd59" text-anchor="middle">→</text>
+<rect x="268" y="662" width="82" height="34" rx="17" fill="#282521"/>
+<text x="309" y="684" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="400" fill="#f4f2ed" text-anchor="middle">按键拍照</text>
+<text x="362" y="684" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="15" font-weight="400" fill="#f5bd59" text-anchor="middle">→</text>
+<rect x="376" y="662" width="96" height="34" rx="17" fill="#282521"/>
+<text x="424" y="684" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="400" fill="#f4f2ed" text-anchor="middle">识别与播报</text>
+<text x="484" y="684" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="15" font-weight="400" fill="#f5bd59" text-anchor="middle">→</text>
+<rect x="498" y="662" width="54" height="34" rx="17" fill="#282521"/>
+<text x="525" y="684" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="400" fill="#f4f2ed" text-anchor="middle">报告</text>
+<text x="40" y="714" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="400" fill="#adada6" text-anchor="start">现场演示流程；建图、定位与坐标闭环单独验证</text>
 </svg>

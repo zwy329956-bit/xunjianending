@@ -28,6 +28,7 @@
 *.mp4
 !docs/img/*.png
 !docs/img/*.jpg
+!docs/img/*.webp
 !docs/img/*.svg
 !assets/*.pgm
 

@@ -68,7 +68,7 @@ add('<rect width="%d" height="%d" fill="%s"/>' % (W, H, BG))
 add('<rect x="24" y="20" width="44" height="44" rx="10" fill="%s" stroke="%s"/>' % (ACCBG, ACC))
 text(46, 49, "轮", size=20, fill=ACC, weight="700", anchor="middle")
 text(82, 40, "巷道巡检小车 · 系统架构", size=20, weight="700")
-text(82, 57, "STM32 实时控制 + 树莓派5 自主定位导航 + 双摄识别 + 车载屏报告", size=12, fill=MUTED)
+text(82, 57, "STM32 底盘控制 · 树莓派 5 建图定位、双摄取证与报告", size=12, fill=MUTED)
 add('<circle cx="%d" cy="34" r="4" fill="%s"/>' % (W - 132, GREEN))
 text(W - 300, 38, "分层解耦 · 每层可独立验证", size=12, fill=GREEN)
 
@@ -127,11 +127,9 @@ arrow(250, Y2 + 146, 246, Y2 + 146, color=ACC)
 arrow(452, Y2 + 146, 496, Y2 + 146, color=MUTED)
 
 text(44, Y2 + 200, "验证记录", size=12, weight="600", fill=GREEN)
-text(110, Y2 + 200, "静止重复性 ±1.5 cm / ±0.6°    ·    直线里程误差 0.8%    ·    巷道直行横向误差 ≤5 cm",
-     size=12, fill=MUTED)
-text(44, Y2 + 224, "关键约束", size=12, weight="600", fill=ACC)
-text(110, Y2 + 224, "连续差速转向仅 ~0.5°/s，因此必须“点停 + 原地转正”；雷达量程锁 3 m 防匹配发散",
-     size=12, fill=MUTED)
+text(110, Y2 + 200, "静止定位与短距离去程分别验证", size=12, fill=MUTED)
+text(44, Y2 + 224, "验证边界", size=12, weight="600", fill=ACC)
+text(110, Y2 + 224, "全自主往返未验收", size=12, fill=MUTED)
 
 # 右侧：识别与交互
 RX = 700
@@ -187,7 +185,7 @@ Y4 = 620
 box(24, Y4, W - 48, 108, fill=ACCBG, stroke=ACC, rx=12)
 bar(40, Y4 + 16)
 text(52, Y4 + 27, "作业闭环", size=14, weight="600", fill=ACC)
-flow = ["建图", "定位", "按坐标行驶", "采集（顶板/侧壁）", "识别", "报告"]
+flow = ["人工遥控", "到点停车", "按键拍照", "识别与播报", "报告"]
 x = 52
 for i, s in enumerate(flow):
     wpx = 26 + len(s) * 14
@@ -198,7 +196,7 @@ for i, s in enumerate(flow):
     if i < len(flow) - 1:
         text(x + 12, Y4 + 64, "→", size=15, fill=ACC, anchor="middle")
         x += 26
-text(40, Y4 + 94, "每一环都有实测数据：里程 0.6% · 定位 ±1.5 cm · 直行 ≤5 cm · 识别 1.3~4.5 s",
+text(40, Y4 + 94, "现场演示流程；建图、定位与坐标闭环单独验证",
      size=11.5, fill=MUTED)
 
 add("</svg>")
