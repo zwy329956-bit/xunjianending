@@ -118,7 +118,7 @@ box(24, P4Y, W - 48, 88, fill="#392f1e", stroke=ACC, rx=12)
 add('<rect x="40" y="%d" width="4" height="14" rx="2" fill="%s"/>' % (P4Y + 16, ACC))
 text(52, P4Y + 27, "一句话总结", size=14, weight="600", fill=ACC)
 text(52, P4Y + 54,
-     "190 m 级行程内里程误差 &lt;1%、定位重复性 ±1.5 cm、巷道直行 ≤5 cm，均可用卷尺与静止采样现场复现。",
+     "多趟总行程约 190 m 内里程误差 &lt;1%、定位重复性 ±1.5 cm、巷道直行 ≤5 cm，均可用卷尺与静止采样现场复现。",
      size=12.5, fill=INK)
 
 add("</svg>")

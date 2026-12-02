@@ -55,5 +55,5 @@
 <rect x="24" y="448" width="1132" height="88" rx="12" fill="#392f1e" stroke="#f5bd59"/>
 <rect x="40" y="464" width="4" height="14" rx="2" fill="#f5bd59"/>
 <text x="52" y="475" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="600" fill="#f5bd59" text-anchor="start">一句话总结</text>
-<text x="52" y="502" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="400" fill="#f4f2ed" text-anchor="start">190 m 级行程内里程误差 &lt;1%、定位重复性 ±1.5 cm、巷道直行 ≤5 cm，均可用卷尺与静止采样现场复现。</text>
+<text x="52" y="502" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="400" fill="#f4f2ed" text-anchor="start">多趟总行程约 190 m 内里程误差 &lt;1%、定位重复性 ±1.5 cm、巷道直行 ≤5 cm，均可用卷尺与静止采样现场复现。</text>
 </svg>
