@@ -1,0 +1,16 @@
+[Unit]
+Description=Force HDMI EDID re-detect so screen speakers work
+# 2026-12-02 修：原来是 After=graphical.target + WantedBy=multi-user.target，
+# 而 Raspberry Pi OS 的 graphical.target 又 After=multi-user.target → 成环，
+# systemd 会把这个开机任务直接删掉（dmesg: "Job hdmi-audio-fix.service/start deleted
+# to break ordering cycle"），播报就没声了。改成 After=multi-user.target 即可。
+After=multi-user.target
+Wants=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/hdmi-audio-fix.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

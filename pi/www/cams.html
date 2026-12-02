@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>摄像头 · 巡检工作台</title>
+<style>
+  :root{
+    color-scheme:dark;
+    --page:#181818; --panel:#201e1b; --surface:#282521; --line:#433d34;
+    --ink:#f4f2ed; --muted:#adada6; --accent:#f5bd59; --accent-bg:#392f1e;
+    --online:#8dd5a9; --offline:#f5a59a;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; height:100dvh; overflow:hidden;
+    background:var(--page) url("assets/workspace-bedrock.jpg") center/cover no-repeat;
+    color:var(--ink);
+    font:14px/20px "Microsoft YaHei UI","Noto Sans CJK SC",system-ui,sans-serif;
+  }
+  h1,h2{margin:0}
+  .dashboard{display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;height:100dvh;padding:12px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand-mark{
+    display:grid;flex:none;width:38px;height:38px;place-items:center;
+    border:1px solid #73572a;border-radius:8px;background:var(--accent-bg);
+  }
+  .brand-mark img{width:28px;height:28px;display:block}
+  h1{font-size:18px;line-height:24px;font-weight:650;text-shadow:0 1px 4px #000}
+  .caption{color:var(--muted);font-size:12px;line-height:16px}
+  .topbar .caption{text-shadow:0 1px 4px #000}
+  .status{display:flex;align-items:center;gap:8px;flex:none;color:var(--muted);font-size:12px;white-space:nowrap}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .dot.on{background:var(--online)}
+  .dot.off{background:var(--offline)}
+
+  .workspace{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:0}
+  .panel{
+    display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+    min-width:0;min-height:0;border:1px solid var(--line);border-radius:12px;
+    overflow:hidden;background:var(--panel);
+  }
+  .panel-head{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    min-height:38px;padding:6px 12px;border-bottom:1px solid var(--line);background:var(--surface);
+  }
+  .panel-head h2{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:650;letter-spacing:.06em}
+  .panel-head h2::before{width:3px;height:12px;border-radius:2px;background:var(--accent);content:""}
+  .stage{position:relative;min-height:0;background:#0d0c0b}
+  .stage img{display:block;width:100%;height:100%;object-fit:contain}
+  .empty{
+    position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:6px;
+    padding:12px;text-align:center;color:var(--muted);
+  }
+  .empty strong{color:var(--ink);font-weight:600}
+  .panel-foot{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    min-height:32px;padding:4px 12px;border-top:1px solid var(--line);
+    color:var(--muted);font-size:11px;
+  }
+  .tag{
+    padding:2px 8px;border:1px solid var(--line);border-radius:999px;
+    background:var(--accent-bg);color:var(--accent);font-size:11px;
+  }
+</style>
+</head>
+<body>
+<main class="dashboard">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark"><img src="assets/mine-inspection-mark.png" alt=""></span>
+      <div>
+        <h1>摄像头</h1>
+        <p class="caption">侧视 USB 640×480 @30 · 前视 IMX219 720p @30（识别已关闭）</p>
+      </div>
+    </div>
+    <div class="status"><span class="dot" id="dot"></span><span id="link">连接中…</span></div>
+  </header>
+
+  <div class="workspace">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>侧视 · USB</h2>
+        <span class="tag" id="tagSide">MJPEG</span>
+      </div>
+      <div class="stage">
+        <img id="imgSide" alt="侧视摄像头">
+        <div class="empty" id="offSide"><strong>等待视频流</strong><span class="caption">:8013/stream · 原始 30 fps</span></div>
+      </div>
+      <div class="panel-foot"><span>640×480 · 直出 30 fps</span><span id="msgSide">—</span></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>前视 · IMX219</h2>
+        <span class="tag">MJPEG</span>
+      </div>
+      <div class="stage">
+        <img id="imgFront" alt="前视摄像头">
+        <div class="empty" id="offFront"><strong>等待视频流</strong><span class="caption">:8001/cam.mjpg</span></div>
+      </div>
+      <div class="panel-foot"><span>1280×720 · 直出 30 fps</span><span id="msgFront">—</span></div>
+    </section>
+  </div>
+</main>
+
+<script>
+const H = location.hostname;
+const SRC = {
+  side:  `http://${H}:8013/stream`,
+  front: `http://${H}:8001/cam.mjpg`
+};
+const $ = id => document.getElementById(id);
+
+function bind(imgId, offId, msgId, url){
+  const img = $(imgId), off = $(offId), msg = $(msgId);
+  let ok = false, retry = null, tries = 0;
+
+  function load(){
+    img.src = url + '?t=' + Date.now();
+  }
+  img.addEventListener('load', () => {
+    ok = true; tries = 0;
+    off.style.display = 'none';
+    msg.textContent = (img.naturalWidth || '?') + ' px';
+  });
+  img.addEventListener('error', () => {
+    ok = false; tries++;
+    off.style.display = 'grid';
+    msg.textContent = '断开，重连中…（第 ' + tries + ' 次）';
+    if (!retry) retry = setTimeout(() => { retry = null; load(); }, 1500);
+  });
+
+  load();
+  // 只看状态，不主动重载：MJPEG 的 <img> 只在出错时才会触发 error，
+  // 频繁重设 src 会导致画面每几秒闪一下。
+  setInterval(() => {
+    if (ok && img.naturalWidth > 0) msg.textContent = img.naturalWidth + ' px';
+  }, 2000);
+  return { ok: () => ok && img.naturalWidth > 0 };
+}
+
+const side = bind('imgSide', 'offSide', 'msgSide', SRC.side);
+const front = bind('imgFront', 'offFront', 'msgFront', SRC.front);
+
+setInterval(() => {
+  const n = [side.ok(), front.ok()].filter(Boolean).length;
+  $('dot').className = 'dot ' + (n === 2 ? 'on' : n === 1 ? '' : 'off');
+  $('link').textContent = n === 2 ? '两路在线' : n === 1 ? '一路在线' : '均未连接';
+}, 1000);
+
+</script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>传感器 · 巡检工作台</title>
+<style>
+  :root{
+    color-scheme:dark;
+    --page:#181818; --panel:#201e1b; --surface:#282521; --line:#433d34;
+    --ink:#f4f2ed; --muted:#adada6; --accent:#f5bd59; --accent-bg:#392f1e;
+    --online:#8dd5a9; --offline:#f5a59a;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; height:100dvh; overflow:hidden;
+    background:var(--page) url("assets/workspace-bedrock.jpg") center/cover no-repeat;
+    color:var(--ink);
+    font:14px/20px "Microsoft YaHei UI","Noto Sans CJK SC",system-ui,sans-serif;
+  }
+  h1,h2,dl,dd{margin:0}
+  .dashboard{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:10px;height:100dvh;padding:12px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand-mark{
+    display:grid;flex:none;width:38px;height:38px;place-items:center;
+    border:1px solid #73572a;border-radius:8px;background:var(--accent-bg);
+  }
+  .brand-mark img{width:28px;height:28px;display:block}
+  h1{font-size:18px;line-height:24px;font-weight:650;text-shadow:0 1px 4px #000}
+  .caption{color:var(--muted);font-size:12px;line-height:16px;text-shadow:0 1px 4px #000}
+  .status{
+    display:flex;align-items:center;gap:8px;flex:none;
+    padding:5px 12px;border:1px solid var(--line);border-radius:999px;
+    background:rgba(32,30,27,.85);color:var(--muted);font-size:12px;white-space:nowrap;
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .dot.on{background:var(--online)}
+  .dot.off{background:var(--offline)}
+
+  .telemetry{
+    display:grid;grid-template-columns:repeat(4,1fr);
+    border:1px solid var(--line);border-radius:8px;
+    background:#101419 url("assets/survey-relief.jpg") center 47% / cover;
+  }
+  .metric{min-width:0;padding:6px 14px}
+  .metric + .metric{border-left:1px solid var(--line)}
+  .metric dd{
+    margin-top:2px;font-size:16px;line-height:22px;font-weight:600;
+    font-variant-numeric:tabular-nums;color:var(--ink);
+  }
+  .metric small{margin-left:3px;font-size:11px;font-weight:400;color:var(--muted)}
+
+  .panel{
+    display:grid;grid-template-rows:auto minmax(0,1fr);
+    min-height:0;border:1px solid var(--line);border-radius:12px;
+    overflow:hidden;background:var(--panel);
+  }
+  .panel-head{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    min-height:38px;padding:6px 12px;border-bottom:1px solid var(--line);
+    background:var(--surface);
+  }
+  .panel-head h2{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:650;letter-spacing:.06em}
+  .panel-head h2::before{width:3px;height:12px;border-radius:2px;background:var(--accent);content:""}
+
+  .grid{
+    display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;
+    gap:1px;background:var(--line);min-height:0;
+  }
+  .cell{
+    display:flex;flex-direction:column;justify-content:center;gap:2px;
+    padding:10px 22px;background:var(--panel);min-height:0;
+  }
+  .cell .k{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}
+  .cell .k::before{content:"";width:3px;height:10px;border-radius:2px;background:var(--accent-bg)}
+  .cell .v{
+    font-size:clamp(34px,7.2vh,58px);line-height:1.06;font-weight:650;
+    font-variant-numeric:tabular-nums;letter-spacing:-.01em;
+  }
+  .cell .s{color:var(--muted);font-size:11px;min-height:14px}
+  .v bad{color:var(--offline)}
+  .na{color:#6b675f}
+</style>
+</head>
+<body>
+<main class="dashboard">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark"><img src="assets/mine-inspection-mark.png" alt=""></span>
+      <div>
+        <h1>传感器</h1>
+        <p class="caption">STM32 遥测 · 10 Hz</p>
+      </div>
+    </div>
+    <div class="status"><span class="dot" id="dot"></span><span id="link">连接中…</span></div>
+  </header>
+
+  <dl class="telemetry" id="tele">
+    <div class="metric"><dt class="caption">遥测帧率</dt><dd id="fps">—<small>Hz</small></dd></div>
+    <div class="metric"><dt class="caption">累计帧数</dt><dd id="frames">—</dd></div>
+    <div class="metric"><dt class="caption">车体温度</dt><dd id="t2">—</dd></div>
+    <div class="metric"><dt class="caption">更新时间</dt><dd id="ts">—</dd></div>
+  </dl>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>现场读数</h2>
+      <span class="caption">串口 115200 · /dev/ttyAMA0</span>
+    </div>
+    <div class="grid">
+      <div class="cell">
+        <div class="k">温度</div>
+        <div class="v" id="vTh">—<small> °C</small></div>
+        <div class="s" id="sTh">DS18B20 / 内置</div>
+      </div>
+      <div class="cell">
+        <div class="k">光照</div>
+        <div class="v" id="vLig">—</div>
+        <div class="s" id="sLig">0–1023 原始值</div>
+      </div>
+      <div class="cell">
+        <div class="k">气敏 MQ2</div>
+        <div class="v" id="vMq2">—</div>
+        <div class="s" id="sMq2">原始值 ——</div>
+      </div>
+      <div class="cell">
+        <div class="k">前方距离（声呐）</div>
+        <div class="v" id="vDist">—<small> cm</small></div>
+        <div class="s" id="sDist">无回波</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const DATA = `http://${location.hostname}:8002/data`;
+let last = 0;
+function setNA(){ for (const id of ['vTh','vLig','vMq2','vDist']) $(id).innerHTML = '<span class="na">—</span>'; }
+function fmt(v, d=0){ return (v===null||v===undefined||isNaN(v)) ? null : Number(v).toFixed(d); }
+
+async function poll(){
+  try{
+    const r = await fetch(DATA + '?t=' + Date.now(), {cache:'no-store'});
+    const j = await r.json();
+    const stale = j.ts ? (Date.now()/1000 - j.ts) : 99;
+    const ok = !!j.ok && stale < 2.0;
+    $('dot').className = 'dot ' + (ok ? 'on' : 'off');
+    $('link').textContent = ok ? '串口在线' : (j.ok ? '遥测超时' : '串口离线');
+    $('frames').textContent = j.frames ?? '—';
+    if (j.fps) $('fps').innerHTML = Number(j.fps).toFixed(1) + '<small>Hz</small>';
+    $('ts').textContent = j.ts ? new Date(j.ts*1000).toLocaleTimeString('zh-CN',{hour12:false}) : '—';
+
+    const th = fmt(j.th, 1), lig = fmt(j.lig), mq2 = fmt(j.mq2), dist = fmt(j.dist_mm, 0);
+    $('vTh').innerHTML  = th  === null ? '<span class="na">—</span>' : th  + '<small> °C</small>';
+    $('vLig').innerHTML = lig === null ? '<span class="na">—</span>' : lig;
+    $('vMq2').innerHTML = mq2 === null ? '<span class="na">—</span>' : mq2;
+    $('vDist').innerHTML= dist=== null ? '<span class="na">—</span>' : Math.round(dist/10) + '<small> cm</small>';
+    $('sMq2').textContent = mq2 === null ? '原始值 ——' : '原始值 ' + (j.mqr ?? '—');
+    $('sDist').textContent = dist === null ? '无回波' : (Number(dist) < 300 ? '近障碍' : '正常') + ' · ' + dist + ' mm';
+    $('t2').innerHTML = th === null ? '—' : th + '<small> °C</small>';
+  }catch(e){
+    $('dot').className = 'dot off'; $('link').textContent = '服务未连上';
+    setNA(); $('t2').innerHTML = '—';
+  }
+}
+poll(); setInterval(poll, 400);
+</script>
+</body>
+</html>
