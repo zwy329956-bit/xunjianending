@@ -174,7 +174,14 @@ python3 pi/nav/selftest_calib.py
 ### 项目看板娘 · 巡巡
 
 <p align="center">
-  <a href="docs/img/xunxun.png"><img src="docs/img/xunxun.png" width="360" alt="巡检车看板娘巡巡的角色设定集"></a>
+  <a href="docs/img/xunxun-project-sheet.png"><img src="docs/img/xunxun-project-sheet.webp" width="480" alt="巡巡项目版角色设定集：主立绘、表情、四视图、配色、装备细节和履带巡检车"></a><br>
+  <sub>巡巡 · 井巷巡检助手｜点击查看高清设定集</sub>
 </p>
+
+沿用原设定集的**矿业安全、智能巡检、环境监测、安全守护**四项任务，以及主立绘、表情、四视图、配色和装备细节的版式。新图把项目特征放进角色和场景：头灯与巷道、平板上的二维地图和裂缝取证、腰间的环境遥测设备，以及底部参考实车设计的小型履带车（雷达、双摄、前置清理滚筒和车载屏）。
+
+[查看高清 PNG](docs/img/xunxun-project-sheet.png) · [查看样机实拍](docs/img/robot-prototype.jpg)
+
+*角色与车辆画面是艺术化设定；硬件接线、功能状态和实测结果以本仓库的源码与验证记录为准。*
 
 > **仓库范围：** 展示自写固件、树莓派应用、部署示例与现场记录。第三方库、IDE 工程、模型权重和现场凭据不在仓库内。原型尚未完成入井适应性、长时稳定性与完整自主往返验收；反光、长直墙和车身俯仰会影响二维激光定位。
