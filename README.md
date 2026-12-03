@@ -10,7 +10,9 @@
 
 ## 项目海报
 
-[![轮曲井巷巡航者项目海报：整机、雷达、双摄与任务链](docs/img/project-poster.png)](docs/img/project-poster.png)
+[![轮曲井巷巡航者项目海报预览：整机、雷达、双摄与任务链](docs/img/project-poster-preview.jpg)](docs/img/project-poster.png)
+
+[直接打开完整海报](docs/img/project-poster.png)
 
 *海报展示的是项目总体方案与样机形态。自主巡检、辅助清障和 Agent 集群等描述属于总体设计；当前缩比车的现场演示与已验证功能以本 README 的[现场演示](#demo)和[实测结果](#results)为准。*
 
@@ -58,9 +60,15 @@
 
 ### 模拟巷道建图
 
-![模拟巷道原始标注图，保留红线和黄色标记](docs/img/tunnel_1131-annotated.webp)
+以下画面记录了不同轮次的雷达扫描、栅格建图和路线标注，便于对照建图过程；它们不代表同一次连续自主行驶。
 
-*Cartographer 栅格地图与路线示意。保留原图朝向及标注，不推断起点坐标。*
+| 实时雷达画面 | 11 月 28 日建图存档 |
+| --- | --- |
+| [![雷达实时点云与地图调试画面](docs/img/map-live.png)](docs/img/map-live.png) | [![11 月 28 日 Cartographer 栅格地图](docs/img/map-1128.png)](docs/img/map-1128.png) |
+| **模拟巷道另一轮栅格图** | **巷道路线标注图** |
+| [![模拟巷道另一轮栅格建图](docs/img/map-demo2.png)](docs/img/map-demo2.png) | [![模拟巷道原始标注图，保留红线和黄色标记](docs/img/tunnel_1131-annotated.webp)](docs/img/tunnel_1131-annotated.webp) |
+
+*浅色为已扫描可通行区域，深色为障碍或未观测区域；标注图保留原图朝向及路线标记，不推断起点坐标。玻璃、长直墙和反光会影响匹配，完整自主往返仍需单独验收。*
 
 <a id="results"></a>
 
