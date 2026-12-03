@@ -175,13 +175,27 @@ python3 pi/nav/selftest_calib.py
 
 巡巡的项目版设定集沿用**矿业安全、智能巡检、环境监测、安全守护**四项任务，把同一个银发蓝眼角色扩展为四页：主设定、表情与动作、任务与装备、Q 版与图标素材。画面中的履带车参考[样机实拍](docs/img/robot-prototype.jpg)，加入雷达、双摄、环境遥测、前置滚筒和车载屏等项目元素。
 
-| 01 · 主设定 | 02 · 表情与动作 |
-| :---: | :---: |
-| [<img src="docs/img/xunxun-sheet-01.webp" width="320" alt="巡巡主设定：主立绘、表情、三视图、配色和装备细节">](docs/img/xunxun-sheet-01.webp) | [<img src="docs/img/xunxun-sheet-02.webp" width="320" alt="巡巡表情与动作：十二种表情、六个巡检动作和道具互动">](docs/img/xunxun-sheet-02.webp) |
-| **03 · 任务与装备** | **04 · Q 版与图标** |
-| [<img src="docs/img/xunxun-sheet-03.webp" width="320" alt="巡巡任务与装备：四项任务、雷达、双摄、传感器、车屏和履带车">](docs/img/xunxun-sheet-03.webp) | [<img src="docs/img/xunxun-sheet-04.webp" width="320" alt="巡巡 Q 版素材：十二个动作、头像、贴纸和项目图标">](docs/img/xunxun-sheet-04.webp) |
+<p align="center">
+  <a href="docs/img/xunxun-sheet-01.webp"><img src="docs/img/xunxun-sheet-01.webp" width="520" alt="巡巡角色总览，包含主立绘、三视图、表情、配色和装备细节"></a><br>
+  <sub>角色总览 · 点击查看大图</sub>
+</p>
 
-[单独查看主设定](docs/img/xunxun-sheet-01.webp) · [表情与动作](docs/img/xunxun-sheet-02.webp) · [任务与装备](docs/img/xunxun-sheet-03.webp) · [Q 版与图标](docs/img/xunxun-sheet-04.webp)
+<details>
+<summary>展开设定集（表情与动作、任务与装备、Q 版与图标）</summary>
+
+#### 表情与动作
+
+[![巡巡的十二种表情、六个巡检动作和道具互动](docs/img/xunxun-sheet-02.webp)](docs/img/xunxun-sheet-02.webp)
+
+#### 任务与装备
+
+[![巡巡的四项任务，以及履带车、雷达、双摄、传感器和车载屏设定](docs/img/xunxun-sheet-03.webp)](docs/img/xunxun-sheet-03.webp)
+
+#### Q 版与图标
+
+[![巡巡的十二个 Q 版动作、头像、贴纸和项目图标](docs/img/xunxun-sheet-04.webp)](docs/img/xunxun-sheet-04.webp)
+
+</details>
 
 *这是角色与项目道具的艺术化设定，包含概念化的设备外观和动作；硬件接线、功能状态与实测结果以本仓库的源码和验证记录为准。*
 
