@@ -13,9 +13,9 @@
 *车载裂缝报告界面，画面为历史调试记录，用于展示标注图和测宽字段，不是单次演示成绩。*
 
 <p align="center">
-  <a href="docs/img/xunxun.png"><img src="docs/img/xunxun.png" alt="巡巡，身穿宝蓝色哥特裙、手持巡检平板的项目看板娘" width="360"></a>
+  <a href="docs/img/xunxun.png"><img src="docs/img/xunxun.png" alt="煤矿巡检车看板娘巡巡的角色设定集，包含全身造型、表情和服装细节" width="360"></a>
   <br>
-  <em>巡巡 · 项目看板娘概念立绘</em>
+  <em>巡巡 · 煤矿巡检车看板娘设定集</em>
 </p>
 
 <a id="highlights"></a>
