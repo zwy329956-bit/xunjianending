@@ -4,7 +4,15 @@
 
 **现场演示：人工遥控，到点停车后按键触发双摄拍照与语音播报。** 雷达建图、地图定位和短距离坐标闭环是独立验证项，不依赖全自主往返完成演示。
 
-[项目亮点](#highlights) · [电控实现](#control) · [程序架构图](#program-architecture) · [现场演示](#demo) · [实测结果](#results) · [系统架构](#architecture) · [技术栈](#tech-stack) · [代码目录](#code-layout) · [开发与部署](#development)
+[项目海报](#poster) · [项目亮点](#highlights) · [电控实现](#control) · [程序架构图](#program-architecture) · [现场演示](#demo) · [实测结果](#results) · [系统架构](#architecture) · [技术栈](#tech-stack) · [代码目录](#code-layout) · [开发与部署](#development)
+
+<a id="poster"></a>
+
+## 项目海报
+
+[![轮曲井巷巡航者项目海报：整机、雷达、双摄与任务链](docs/img/project-poster.png)](docs/img/project-poster.png)
+
+*海报展示的是项目总体方案与样机形态。自主巡检、辅助清障和 Agent 集群等描述属于总体设计；当前缩比车的现场演示与已验证功能以本 README 的[现场演示](#demo)和[实测结果](#results)为准。*
 
 <a id="evidence"></a>
 
@@ -38,24 +46,21 @@
 2. **两处取证**：人工遥控到检查点并停车，每处按一次拍照键，系统分别采集顶板与侧壁图像、生成标注并播报。识别在拍照后执行，不占用实时预览链路。
 3. **回程与报告**：人工遥控返回；结束流程后打开本次报告，查看标注、宽度估计和置信度，或导出 PDF。
 
-![车载巡检流程页：开始、进巷、两处拍照、到达尽头、结束](docs/img/screen-flow.png)
+### 车载 HDMI 界面
 
-*流程页引导演示人员逐步操作；[首图](#evidence)展示标注和测宽如何进入车载图墙。*
+| 传感器遥测 | 双摄实时预览 |
+| --- | --- |
+| [![HDMI 传感器页：温度、光照、气敏与前方距离](docs/img/hdmi-sensors.png)](docs/img/hdmi-sensors.png) | [![HDMI 双摄页：侧视 USB 与顶板 IMX219](docs/img/hdmi-cameras.png)](docs/img/hdmi-cameras.png) |
+| **雷达地图** | **裂缝记录** |
+| [![HDMI 雷达地图页：LD14P 点云与栅格地图](docs/img/hdmi-map.png)](docs/img/hdmi-map.png) | [![HDMI 裂缝报告页：标注图、置信度与里程](docs/img/hdmi-defects.png)](docs/img/hdmi-defects.png) |
+
+*以上为车载屏调试画面。雷达图展示建图结果，不代表完整自主往返已验收；裂缝图中的毫米数依赖现场比例标定，不能作为未标定条件下的测量精度。*
 
 ### 模拟巷道建图
 
 ![模拟巷道原始标注图，保留红线和黄色标记](docs/img/tunnel_1131-annotated.webp)
 
 *Cartographer 栅格地图与路线示意。保留原图朝向及标注，不推断起点坐标。*
-
-<details>
-<summary>更多现场画面：传感器与双摄预览</summary>
-
-![传感器读数](docs/img/screen-sensors.png)
-
-![侧视与顶板双摄预览](docs/img/screen-cams.png)
-
-</details>
 
 <a id="results"></a>
 
