@@ -16,94 +16,9 @@
 
 ## 系统架构
 
-```mermaid
-flowchart TB
-    handset["操作员手机遥控"]
-    wifi["Wi-Fi 遥控模块"]
-    env["热敏、光敏、MQ-2"]
-    sonar["超声波"]
-    enc["左右履带编码器"]
-    tracks["左右履带电机"]
-    k210["K210 摄像头与视觉实验"]
-    topcam["顶板 IMX219"]
-    sidecam["侧壁 USB 相机"]
-    lidar["LD14P 激光雷达"]
-    screen["车载 HDMI 屏和扬声器"]
+![xunjianending 系统架构图](docs/architecture/system-overview.svg)
 
-    subgraph chassis["STM32F103RCT6 底盘"]
-        serial["USART1 命令解析与遥测<br/>$C / $P / $M / $B 刷新 s_rd_last"]
-        pi_target["串口来源 · s_src = 1<br/>非零目标且 now - s_rd_last 超过 600 ms 时清零"]
-        wifi_target["手机遥控 · s_src = 2<br/>仍是当前来源时，失联保持上一目标"]
-        drive["双轮前馈 / PI<br/>主循环更新门槛 50 ms"]
-        motor["板载电机驱动"]
-        guard["K210 避障分支<br/>当前远程驱动配置关闭"]
-    end
-
-    subgraph pi["Raspberry Pi 5"]
-        uart["sensor_reader · HTTP :8002"]
-        capture["相机服务 · 顶板抓拍 / 侧壁 MJPEG"]
-        defect["defect_service · OpenCV 图像处理<br/>外部 crack_detect 与模型"]
-        db[("SQLite 缺陷记录<br/>图像另存文件")]
-        report["HTML 报告 / Chromium A4 PDF"]
-        flow["人工停车取证 Web 流程与播报"]
-        kiosk["Chromium kiosk · 视频 / 遥测 / 地图 / 报告"]
-        subgraph ros["ROS 2 Jazzy 容器"]
-            scan["LD14P 驱动"]
-            odom["wheel_odom"]
-            slam["Cartographer · 二维建图"]
-            locate["载入地图 · 定位实验"]
-            lap["位姿日志与短距离闭环脚本"]
-        end
-        auto["完整自主巡检<br/>路线、到点取证、回程"]
-    end
-
-    handset -->|Wi-Fi| wifi
-    wifi -->|USART3 9600 · FF 帧| wifi_target
-    env -->|ADC| serial
-    sonar <-->|GPIO TRIG / ECHO| serial
-    enc -->|左 TIM3 正交 / 右 EXTI| drive
-    serial -->|处理待处理行 · 置来源为 1| pi_target
-    serial -->|每行重置 PI 计时与编码器基准| drive
-    pi_target -->|左右轮目标| drive
-    wifi_target -->|左右轮目标| drive
-    drive -->|轮速 counts/s| serial
-    drive -->|PWM 与方向| motor
-    motor -->|电机功率| tracks
-    tracks -->|轴转动| enc
-    k210 -.->|UART4 115200 · AV 帧| guard
-    guard -.->|独立构建条件| drive
-    uart -->|USART1 115200 · CH340 或 GPIO UART| serial
-    serial -->|USART1 115200 · 遥测帧| uart
-    topcam -->|MIPI CSI-2| capture
-    sidecam -->|USB V4L2| capture
-    flow -->|HTTP /capture| defect
-    defect <-->|HTTP /snap_full 或 MJPEG| capture
-    defect -->|结构化字段与图像路径| db
-    db -->|SQLite 查询| report
-    report -->|HTTP /report 与 /report.pdf| kiosk
-    capture -->|HTTP MJPEG| kiosk
-    uart -->|HTTP /data| kiosk
-    kiosk <-->|HTTP 操作与状态| flow
-    kiosk -->|HDMI| screen
-    flow -->|PipeWire / HDMI 音频| screen
-    lidar -->|UART 经 USB 转接| scan
-    scan -->|ROS 2 /scan| slam
-    scan -->|ROS 2 /scan| locate
-    uart -->|HTTP /data · VL / VR| odom
-    odom -->|ROS 2 /odom · 由配置启用| slam
-    slam -->|ROS 2 /map 经 rosbridge WebSocket| kiosk
-    slam -->|pbstream 存档| locate
-    locate -->|ROS 2 TF 与位姿日志| lap
-    lap -->|HTTP /cmd| uart
-    locate -.->|拟用地图位姿| auto
-
-    class k210,slam,locate,lap,defect experiment
-    class guard pending
-    class auto planned
-    classDef experiment stroke:#b17700,stroke-width:2px,stroke-dasharray:5 3
-    classDef pending stroke:#1d75bd,stroke-width:2px,stroke-dasharray:2 2
-    classDef planned stroke:#777,stroke-width:2px,stroke-dasharray:8 4
-```
+<sub>图示说明：实线表示当前实现链路，橙色虚线表示实验验证或待验证链路，灰色点线表示规划方向。请结合下方「项目完成度与验证状态」阅读。</sub>
 
 **图例**　普通实线框表示在所述范围内有实物及验证记录。琥珀色短虚线框表示实验验证，蓝色点线框表示已实现待验证，灰色长虚线框表示计划中。虚线箭头表示条件启用、外部依赖或规划中的连线，具体条件见连线标签。
 
