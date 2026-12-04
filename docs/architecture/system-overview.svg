@@ -41,7 +41,7 @@
 <path d="M465 580 H445 V370 H465" fill="none" stroke="#5B7087" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
 <rect x="404" y="459" width="82" height="24" rx="12" fill="#F7F9FC" stroke="#E1E7EF" stroke-width="1"/>
 <text x="445" y="475" font-family="Inter, 'Noto Sans SC', 'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" font-weight="600" fill="#5B7087" text-anchor="middle" >编码器反馈</text>
-<path d="M375 635 H410 V220 H845 V245" fill="none" stroke="#B77B24" stroke-width="2.1" stroke-dasharray="7 5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M375 635 H410 V720 H820 V320 H845" fill="none" stroke="#B77B24" stroke-width="2.1" stroke-dasharray="7 5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
 <rect x="560" y="224" width="130" height="24" rx="12" fill="#F7F9FC" stroke="#E1E7EF" stroke-width="1"/>
 <text x="625" y="240" font-family="Inter, 'Noto Sans SC', 'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" font-weight="600" fill="#B77B24" text-anchor="middle" >相机 / 雷达数据</text>
 <path d="M740 320 H845" fill="none" stroke="#5B7087" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" marker-start="url(#arr-start)"/>
