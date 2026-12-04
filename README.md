@@ -1,8 +1,25 @@
-# 轮曲 · 井巷巡航者
+<div align="center">
+  <h1>轮曲 · 井巷巡航系统</h1>
+  <p><strong>面向模拟井巷的移动巡检与视觉取证机器人</strong></p>
+  <p>
+    <img alt="MCU · STM32F103" src="https://img.shields.io/badge/MCU-STM32F103-2563A8?style=flat-square">
+    <img alt="Edge · Raspberry Pi 5" src="https://img.shields.io/badge/Edge-Raspberry%20Pi%205-C51A4A?style=flat-square">
+    <img alt="Language · Python" src="https://img.shields.io/badge/Language-Python-3776AB?style=flat-square">
+    <img alt="Middleware · ROS 2" src="https://img.shields.io/badge/Middleware-ROS%202-22314E?style=flat-square">
+    <br>
+    <img alt="Vision · OpenCV" src="https://img.shields.io/badge/Vision-OpenCV-5C3EE8?style=flat-square">
+    <img alt="Database · SQLite" src="https://img.shields.io/badge/Database-SQLite-003B57?style=flat-square">
+    <img alt="LiDAR · LD14P" src="https://img.shields.io/badge/LiDAR-LD14P-8A5CF6?style=flat-square">
+    <img alt="Interface · Web Kiosk" src="https://img.shields.io/badge/Interface-Web%20Kiosk-438A65?style=flat-square">
+  </p>
+  <p>
+    <a href="#系统架构">系统架构</a> · <a href="#项目完成度与验证状态">完成度</a> · <a href="#编译烧录与部署">部署说明</a> · <a href="#工程难点与解决方案">工程复盘</a> · <a href="#未来发展与研究展望">未来展望</a>
+  </p>
+</div>
 
-*Tracked Mine-Tunnel Inspection Robot*
+---
 
-面向模拟煤矿巷道的缩比履带样机。操作员遥控底盘，到检查点停车后进行双摄取证，再从车载网页查看缺陷记录和本次报告。二维建图、地图定位和短距离闭环各有独立的实验记录，完整自主巡检仍在规划和分段验证阶段。
+项目以 STM32F103 与 Raspberry Pi 5 为核心。缩比样机支持人工遥控、到点双摄取证和巡检报告生成，二维激光建图、地图定位与短程闭环分别验证。完整自主巡检仍在规划和分段验证阶段。 徽章用于标识项目涉及的技术，验证状态见正文。
 
 <p align="center">
   <a href="docs/img/robot-prototype.jpg"><img src="docs/img/robot-prototype.jpg" width="580" alt="模拟巷道中的履带样机，装有雷达、双摄和车载屏"></a>
