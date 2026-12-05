@@ -27,17 +27,17 @@ mpl.rcParams.update({
     "axes.unicode_minus": False,
     "svg.fonttype": "none",
     "pdf.fonttype": 42,
-    "figure.facecolor": "white",
-    "axes.facecolor": "white",
-    "axes.edgecolor": "#1F2937",
+    "figure.facecolor": "#FAF9F5",
+    "axes.facecolor": "#FAF9F5",
+    "axes.edgecolor": "#3D3C38",
     "axes.linewidth": 0.9,
     "axes.spines.top": False,
     "axes.spines.right": False,
-    "axes.titlesize": 11.2,
+    "axes.titlesize": 11.4,
     "axes.titleweight": "bold",
-    "axes.labelsize": 10.0,
-    "xtick.labelsize": 9.0,
-    "ytick.labelsize": 9.0,
+    "axes.labelsize": 10.2,
+    "xtick.labelsize": 9.2,
+    "ytick.labelsize": 9.2,
     "xtick.direction": "out",
     "ytick.direction": "out",
     "xtick.major.size": 4.0,
@@ -46,19 +46,19 @@ mpl.rcParams.update({
     "ytick.major.width": 0.85,
     "legend.fontsize": 8.6,
     "legend.frameon": False,
-    "grid.color": "#D1D5DB",
-    "grid.linewidth": 0.6,
+    "grid.color": "#DDD9CE",
+    "grid.linewidth": 0.65,
     "grid.linestyle": "--",
 })
 
-# NPG (Nature Publishing Group) palette
-NPG_BLUE  = "#3C5488"
-NPG_RED   = "#E64B35"
-NPG_TEAL  = "#00A087"
-NPG_SKY   = "#4DBBD5"
-NPG_AMBER = "#E69F00"
-NPG_GRAY  = "#6B7280"
-NPG_INK   = "#111827"
+# Anthropic Editorial / Claude Terracotta + Harmonized Nature Palette
+NPG_BLUE  = "#4A6B82"   # Editorial Steel Blue
+NPG_RED   = "#D97757"   # Iconic Claude Terracotta
+NPG_TEAL  = "#4E7A66"   # Sage Olive Green
+NPG_SKY   = "#8FB1C7"   # Soft Dusty Sky
+NPG_AMBER = "#C68B3A"   # Warm Ochre
+NPG_GRAY  = "#73726C"   # Warm Stone Gray
+NPG_INK   = "#141413"   # Warm Charcoal Ink
 
 
 def smooth(y, win=9):
