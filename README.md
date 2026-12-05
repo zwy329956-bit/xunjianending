@@ -429,7 +429,13 @@ $$
 | [06 · 自动报告与取证](docs/evidence/metrics/06-报告.md)<br>两站双机位实测 | 4 条记录 / 2 批次；0.3 m 站点分档 / 10 min 切批 | **4/4** 具备原图与标注图；A4 PDF 样例 **1 页 / 2.5 MB**，生成 **2–8 s** | `duration_s` 为批次首末记录时间差，单次处理耗时未入库；现场报告服务 `COUNTS_PER_M` 需用 `8003/health` 确认是否已注入 8860 |
 
 <p align="center">
-  <img src="docs/img/metrics.svg" width="480" alt="短距离直线里程复核：卷尺 2.03 米，里程计 2.047 米，误差约 0.8%">
+  <a href="docs/img/fig1-control-odom.png"><img src="docs/img/fig1-control-odom.png" width="820" alt="底盘级联 PI 闭环控制、29.6 s 往返速度与航向漂移、平面轨迹及短距里程/有效轨距标定"></a><br>
+  <sub><strong>图 1 · 底盘闭环控制与履带里程计实测分析</strong>（源码：<a href="assets/make_nature_figs.py"><code>make_nature_figs.py</code></a>，矢量版：<a href="docs/img/fig1-control-odom.svg">SVG</a>）。<strong>a</strong> DRIVE21 级联 PI 全速域跟踪（1500 档 8 s 误差 0.15%，全速域 ±3%）；<strong>b</strong> <code>odom_run1.csv</code> 29.6 s 往返线速度与航向漂移（+1.02°，零断流）；<strong>c</strong> 2.004 m 往返平面里程轨迹；<strong>d</strong> 2.03 m 卷尺直线复核（+0.8%）与履带有效轨距标定（0.245 m，+32%）。</sub>
+</p>
+
+<p align="center">
+  <a href="docs/img/fig2-slam-vision.png"><img src="docs/img/fig2-slam-vision.png" width="820" alt="LD14P 单圈极坐标扫描点云、模拟巷道冻结栅格与视觉裂缝取证耗时及误报守卫"></a><br>
+  <sub><strong>图 2 · 二维激光扫描、模拟巷道建图与视觉取证性能</strong>（矢量版：<a href="docs/img/fig2-slam-vision.svg">SVG</a>）。<strong>a</strong> <code>scan_now.csv</code> 单圈 360° 极坐标扫描与 3.0 m Cartographer 匹配边界；<strong>b</strong> <code>tunnel_1131.pgm</code> 紧密裁切 2 cm/px 冻结栅格（壁中心距 0.61 m，内净宽 0.52 m）；<strong>c</strong> 视觉取证全链路耗时分解（对数刻度）与吊顶结构守卫误报抑制。</sub>
 </p>
 
 > **部署参数核查提示**：ROS 容器通过 `/ws/odom_env.sh` 加载标定值 `8860 counts/m`，而 [`defect_service.py`](pi/defect_service.py) 缺省回退为 `5000 counts/m`（未注入环境变量时报告里程将放大约 1.77 倍）。现场复核方式见 [指标证据归档 · 现场部署参数待确认](docs/evidence/metrics/README.md#现场部署参数待确认)。
@@ -440,14 +446,14 @@ $$
 
 ### 二维激光建图与实时点云渲染
 
-| 实时动静分色雷达页（:8002 `/radar`） | 室内探索建图（`map_1128`，12.45×11.52 m @ 3 cm） |
+| 实时动静分色雷达页（:8002 `/radar`，1024×600） | 模拟巷道冻结栅格与路线标注（`tunnel_1131`，2 cm/px） |
 | :---: | :---: |
-| [![实时雷达地图](docs/img/map-live.png)](docs/img/map-live.png) | [![室内探索建图](docs/img/map-1128.png)](docs/img/map-1128.png) |
-| 自研 Canvas 渲染：静止点蓝 / 移动点红 / 障碍栅格琥珀，支持一键重建地图 | P1 阶段 Cartographer 室内大范围探索栅格存档（415 × 384 px） |
+| [![实时雷达地图](docs/img/map-live.png)](docs/img/map-live.png) | [![模拟巷道冻结栅格地图](docs/img/tunnel_1131-annotated.webp)](docs/img/tunnel_1131-annotated.webp) |
+| 自研 Canvas 2D 渲染：静止点蓝 / 移动点红 / 障碍栅格琥珀，支持一键重建地图 | 7.38 × 4.56 m（巷道壁中心距 0.61 m），红线为巡检中心路线、黄线为两侧巷道壁 |
 
 <p align="center">
-  <a href="docs/img/tunnel_1131-annotated.webp"><img src="docs/img/tunnel_1131-annotated.webp" width="580" alt="模拟巷道冻结栅格地图与巡检路线标注"></a><br>
-  <sub>模拟巷道冻结栅格地图（<code>tunnel_1131.pgm</code>，7.38 × 4.56 m @ 2 cm/px，巷道壁中心距实测 0.61 m）。红线为巡检中心路线示意，两条黄线标示模拟巷道两侧壁；保留原始朝向。</sub>
+  <a href="docs/img/map-1128.png"><img src="docs/img/map-1128.png" width="460" alt="P1 阶段 Cartographer 室内大范围探索栅格存档"></a><br>
+  <sub>P1 阶段室内大范围探索建图（<code>map_1128</code>，12.45 × 11.52 m @ 3 cm/px，415 × 384 栅格）</sub>
 </p>
 
 ### 车载五页交互界面与六步演示流程
