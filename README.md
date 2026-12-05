@@ -78,7 +78,7 @@
 
 <p align="center">
   <a href="docs/img/diag1-hardware-topology.png"><img src="docs/img/diag1-hardware-topology.png" width="880" alt="硬件互联与五层解耦控制拓扑"></a><br>
-  <sub>五层解耦硬件互联与控制拓扑（源码：<a href="assets/make_arch_diagrams.py"><code>make_arch_diagrams.py</code></a>，矢量版：<a href="docs/img/diag1-hardware-topology.svg">SVG</a>）</sub>
+  <sub>五层解耦硬件互联与控制拓扑（2× Retina 渲染源码：<a href="assets/render_html_diagrams.py"><code>render_html_diagrams.py</code></a>）</sub>
 </p>
 
 ### 程序模块与三条核心数据流
@@ -91,14 +91,14 @@
 
 <p align="center">
   <a href="docs/img/diag2-inspection-sequence.png"><img src="docs/img/diag2-inspection-sequence.png" width="880" alt="六步巡检端到端业务交互时序"></a><br>
-  <sub>六步巡检端到端业务交互时序（矢量版：<a href="docs/img/diag2-inspection-sequence.svg">SVG</a>）</sub>
+  <sub>六步巡检端到端业务交互时序（2× Retina 渲染源码：<a href="assets/render_html_diagrams.py"><code>render_html_diagrams.py</code></a>）</sub>
 </p>
 
 ### ROS 2 TF 坐标系树与模式分工
 
 <p align="center">
   <a href="docs/img/diag3-tf-tree.png"><img src="docs/img/diag3-tf-tree.png" width="840" alt="ROS 2 TF 坐标系树与建图/纯定位模式分工"></a><br>
-  <sub>ROS 2 TF 坐标系树与建图/纯定位模式分工（矢量版：<a href="docs/img/diag3-tf-tree.svg">SVG</a>）</sub>
+  <sub>ROS 2 TF 坐标系树与建图/纯定位模式分工（2× Retina 渲染源码：<a href="assets/render_html_diagrams.py"><code>render_html_diagrams.py</code></a>）</sub>
 </p>
 
 ---
