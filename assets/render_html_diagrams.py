@@ -86,7 +86,7 @@ HTML_DIAG1 = f"""<!doctype html>
 .grid-5 {{
   position: relative;
   display: grid;
-  grid-template-columns: 236px 236px 432px 334px;
+  grid-template-columns: 248px 236px 432px 326px;
   gap: 24px;
   align-items: stretch;
   z-index: 2;
@@ -151,14 +151,14 @@ HTML_DIAG1 = f"""<!doctype html>
   gap: 6px;
 }}
 .node-name {{
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 700;
   color: #F8FAFC;
 }}
 .badge {{
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 700;
-  padding: 1.5px 6px;
+  padding: 2px 7px;
   border-radius: 6px;
   background: rgba(15, 23, 42, 0.85);
   border: 1px solid rgba(148, 163, 184, 0.22);
@@ -171,9 +171,9 @@ HTML_DIAG1 = f"""<!doctype html>
 
 .node-sub {{
   margin-top: 3px;
-  font-size: 11.2px;
-  color: #94A3B8;
-  line-height: 1.35;
+  font-size: 12.2px;
+  color: #CBD5E1;
+  line-height: 1.38;
 }}
 .pi-subgrid {{
   display: grid;
@@ -249,7 +249,7 @@ svg#wires {{
         <div class="node-sub">TIM5 PWM · PC6–PC9 方向</div>
       </div>
       <div class="node acc-blue" id="hw-enc">
-        <div class="node-top"><span class="node-name">双路 4 倍频编码器</span><span class="badge mono">1804/圈</span></div>
+        <div class="node-top"><span class="node-name">双路正交编码器</span><span class="badge mono">1804/圈</span></div>
         <div class="node-sub">左 TIM3 硬件 · 右 EXTI0/1 软件</div>
       </div>
       <div class="node acc-blue" id="hw-sen">
@@ -335,7 +335,7 @@ svg#wires {{
             <div class="node-top"><span class="node-name">defect_service</span><span class="badge b-green mono">:8003</span></div>
             <div class="node-sub" style="margin-top:6px;">
               • 双摄异步抓拍与裂缝分割<br>
-              • TinyU-Net 95ms / 形态学守卫<br>
+              • TinyU-Net 95ms / 形态守卫<br>
               • SQLite 缺陷库 + 图墙<br>
               • 无头 Chromium A4 PDF<br>
               • PipeWire /speak 掉声自愈
@@ -497,8 +497,8 @@ HTML_DIAG2 = f"""<!doctype html>
   text-align: center;
   box-shadow: 0 6px 16px rgba(0,0,0,0.3);
 }}
-.lane-card .t {{ font-size: 12.5px; font-weight: 700; color: #F8FAFC; }}
-.lane-card .s {{ font-size: 10.8px; color: #94A3B8; margin-top: 2px; }}
+.lane-card .t {{ font-size: 14px; font-weight: 700; color: #F8FAFC; }}
+.lane-card .s {{ font-size: 12px; color: #CBD5E1; margin-top: 2px; }}
 .lc-slate {{ border-top: 3px solid #94A3B8; }}
 .lc-amber {{ border-top: 3px solid #F5BD59; }}
 .lc-blue  {{ border-top: 3px solid #38BDF8; }}
@@ -627,8 +627,8 @@ window.addEventListener('load', () => {{
     const xm = (x1 + x2) / 2;
     const tx = document.createElementNS('http://www.w3.org/2000/svg', 'text');
     tx.setAttribute('x', xm); tx.setAttribute('y', y - 7);
-    tx.setAttribute('text-anchor', 'middle'); tx.setAttribute('font-size', '11.5');
-    tx.setAttribute('fill', '#E2E8F0'); tx.setAttribute('font-weight', '500');
+    tx.setAttribute('text-anchor', 'middle'); tx.setAttribute('font-size', '13.2');
+    tx.setAttribute('fill', '#F1F5F9'); tx.setAttribute('font-weight', '600');
     tx.textContent = text;
     svg.appendChild(tx);
   }}
@@ -654,7 +654,7 @@ window.addEventListener('load', () => {{
 
     const tx = document.createElementNS('http://www.w3.org/2000/svg', 'text');
     tx.setAttribute('x', x + 50); tx.setAttribute('y', y + 4);
-    tx.setAttribute('font-size', '11.2'); tx.setAttribute('fill', '#E2E8F0');
+    tx.setAttribute('font-size', '12.8'); tx.setAttribute('fill', '#F1F5F9'); tx.setAttribute('font-weight', '600');
     tx.textContent = text;
     svg.appendChild(tx);
   }}
@@ -713,15 +713,15 @@ HTML_DIAG3 = f"""<!doctype html>
 .tf-node.t-green  {{ border-left: 4px solid #34D399; }}
 .tf-node.t-violet {{ border-left: 4px solid #A78BFA; }}
 .tf-frame {{
-  font-size: 19px;
+  font-size: 22px;
   font-weight: 700;
   color: #F8FAFC;
   letter-spacing: 0.3px;
 }}
 .tf-desc {{
   margin-top: 6px;
-  font-size: 12.5px;
-  color: #94A3B8;
+  font-size: 14px;
+  color: #CBD5E1;
 }}
 .tf-edge {{
   flex: 1;
@@ -731,9 +731,9 @@ HTML_DIAG3 = f"""<!doctype html>
   gap: 8px;
 }}
 .edge-pill {{
-  font-size: 11.2px;
+  font-size: 12.8px;
   font-weight: 700;
-  padding: 3px 10px;
+  padding: 4px 12px;
   border-radius: 99px;
   background: rgba(15, 23, 42, 0.9);
   border: 1px solid rgba(148,163,184,0.28);
@@ -747,10 +747,10 @@ HTML_DIAG3 = f"""<!doctype html>
   height: 16px;
 }}
 .edge-note {{
-  font-size: 11px;
-  color: #94A3B8;
+  font-size: 12.5px;
+  color: #CBD5E1;
   text-align: center;
-  line-height: 1.45;
+  line-height: 1.48;
   white-space: nowrap;
 }}
 </style></head>
