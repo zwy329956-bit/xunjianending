@@ -76,70 +76,10 @@
 
 ### 硬件互联与分层控制拓扑
 
-```mermaid
-flowchart LR
-  subgraph HW["底盘传感与执行层"]
-    M["左右履带电机<br/>TIM5 18kHz PWM"]
-    ENC["双路4倍频编码器<br/>TIM3 + EXTI0/1"]
-    SEN["环境传感阵列<br/>热敏/光敏/MQ2/超声"]
-    WIFI["Wi-Fi 模块<br/>MT7620N TCP:2001"]
-    LIDAR["LD14P 2D雷达<br/>6Hz /dev/ldlidar"]
-    CAM1["IMX219 CSI顶摄<br/>3280x2464"]
-    CAM2["USB 侧视相机<br/>1280x720@30"]
-  end
-
-  subgraph MCU["实时电控层 · STM32F103"]
-    PI["50ms 级联PI速度环<br/>前馈+均速+差速同步"]
-    UART["三路独立串口<br/>USART1/USART3/UART4"]
-    SAFE["600ms 串口失联清零<br/>安全兜底"]
-  end
-
-  subgraph PI5["边缘计算层 · Raspberry Pi 5 (Debian 13)"]
-    SR["sensor_reader :8002<br/>10Hz遥测 &amp; 控制桥"]
-    CS["cam_stream :8001<br/>MJPEG &amp; 全幅抓拍"]
-    MR["mjpeg_relay :8013<br/>FFmpeg 30fps直通"]
-    DS["defect_service :8003<br/>裂缝检测/SQLite/PDF/播报"]
-    VS["voice_service :8009<br/>Vosk离线语音+回声抑制"]
-    MF["manual_flow :8010<br/>六步巡检引导页"]
-    SC["screen_ctl :8011<br/>Kiosk宿主页+切页"]
-    CV["calib_server :8005<br/>五步里程计标定"]
-  end
-
-  subgraph ROS["Docker 容器 · ROS 2 Jazzy"]
-    ODOM["wheel_odom.py<br/>时间戳去重积分"]
-    CARTO["Cartographer 2D<br/>建图 / 纯定位"]
-    BRIDGE["rosbridge :9090<br/>WebSocket"]
-  end
-
-  subgraph UI["人机交互与输出层"]
-    HDMI["7寸 1024x600 车载屏<br/>Chromium Kiosk"]
-    AUDIO["HDMI 喇叭<br/>PipeWire pw-play"]
-    PDF["A4 巡检报告 PDF<br/>&amp; 手机 Web 遥控"]
-  end
-
-  ENC --> PI
-  SEN --> UART
-  PI --> M
-  SAFE --> PI
-  WIFI -- "USART3 9600" --> UART
-  UART <-- "USART1 115200" --> SR
-  LIDAR --> CARTO
-  SR -- "HTTP /data" --> ODOM
-  ODOM -- "/odom &amp; TF" --> CARTO
-  CARTO --> BRIDGE
-  CAM1 --> CS
-  CAM2 --> MR
-  CS -- "/snap_full" --> DS
-  MR -- "侧视帧" --> DS
-  SR -- "里程/距离" --> DS
-  VS -- "急停 / 事件" --> SR
-  MF --> DS
-  MF --> SR
-  SC --> HDMI
-  BRIDGE --> HDMI
-  DS --> AUDIO
-  DS --> PDF
-```
+<p align="center">
+  <a href="docs/img/diag1-hardware-topology.png"><img src="docs/img/diag1-hardware-topology.png" width="880" alt="硬件互联与五层解耦控制拓扑"></a><br>
+  <sub>五层解耦硬件互联与控制拓扑（源码：<a href="assets/make_arch_diagrams.py"><code>make_arch_diagrams.py</code></a>，矢量版：<a href="docs/img/diag1-hardware-topology.svg">SVG</a>）</sub>
+</p>
 
 ### 程序模块与三条核心数据流
 
@@ -149,49 +89,17 @@ flowchart LR
 
 ### 六步巡检端到端交互时序
 
-```mermaid
-sequenceDiagram
-  autonumber
-  actor OP as 巡检操作员 (车屏/手机)
-  participant MF as manual_flow (:8010)
-  participant SR as sensor_reader (:8002)
-  participant STM as STM32F103 电控
-  participant CAM as 双摄 (:8001 / :8013)
-  participant DS as defect_service (:8003)
-  participant PW as PipeWire HDMI 音频
-
-  OP->>MF: ① 点击「开始巡检」
-  MF->>DS: POST /speak (开场语音)
-  DS->>PW: 检查 sink / 自愈 → pw-play 播报
-  OP->>SR: ② 遥控行进 (/cmd 或 Wi-Fi FF 帧)
-  SR->>STM: USART1 下发 $C,vL,vR (115200)
-  STM->>STM: 50ms 级联 PI 闭环 + 18kHz PWM 驱动
-  STM-->>SR: 10Hz 上报 #TH=...,DIST=...,VL=...,VR=...
-  OP->>MF: ③④ 到达检测点，点击「拍照取证」
-  MF->>DS: GET /capture?cam=top&quiet=1 & cam=side
-  DS->>CAM: 拉取顶板 /snap_full (3280x2464) 与侧壁帧
-  CAM-->>DS: 返回原始图像
-  DS->>DS: TinyU-Net / 形态学分割 + 宽度估计 + 写入 SQLite
-  DS-->>MF: 返回缺陷统计 (count, width_mm, annot)
-  MF->>DS: 播报站点结论 (p1_ok / p1_crack)
-  OP->>MF: ⑤⑥ 返回起点，点击「结束并生成报告」
-  MF->>DS: GET /report.pdf?since=<start_ts>
-  DS-->>OP: 无头 Chromium 渲染输出 A4 PDF 报告
-```
+<p align="center">
+  <a href="docs/img/diag2-inspection-sequence.png"><img src="docs/img/diag2-inspection-sequence.png" width="880" alt="六步巡检端到端业务交互时序"></a><br>
+  <sub>六步巡检端到端业务交互时序（矢量版：<a href="docs/img/diag2-inspection-sequence.svg">SVG</a>）</sub>
+</p>
 
 ### ROS 2 TF 坐标系树与模式分工
 
-```mermaid
-flowchart TD
-  MAP["map 坐标系<br/>全局固定地图原点"]
-  ODOM["odom 坐标系<br/>连续里程计原点"]
-  BASE["base_link 坐标系<br/>履带底盘几何中心"]
-  LASER["laser 坐标系<br/>LD14P 雷达中心"]
-
-  MAP -- "Cartographer 发布<br/>建图模式: 实时闭环修正<br/>纯定位模式: 加载冻结 .pbstream" --> ODOM
-  ODOM -- "wheel_odom.py 发布 (10Hz 去重积分)<br/>CPM=8860, W_eff=0.245m" --> BASE
-  BASE -- "static_transform_publisher<br/>静态外参标定" --> LASER
-```
+<p align="center">
+  <a href="docs/img/diag3-tf-tree.png"><img src="docs/img/diag3-tf-tree.png" width="840" alt="ROS 2 TF 坐标系树与建图/纯定位模式分工"></a><br>
+  <sub>ROS 2 TF 坐标系树与建图/纯定位模式分工（矢量版：<a href="docs/img/diag3-tf-tree.svg">SVG</a>）</sub>
+</p>
 
 ---
 
