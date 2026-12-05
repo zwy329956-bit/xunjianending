@@ -6,40 +6,67 @@
     <img alt="Edge · Raspberry Pi 5" src="https://img.shields.io/badge/Edge-Raspberry%20Pi%205-C51A4A?style=flat-square">
     <img alt="Firmware · Embedded C" src="https://img.shields.io/badge/Firmware-Embedded%20C-00599C?style=flat-square">
     <img alt="Services · Python 3" src="https://img.shields.io/badge/Services-Python%203-3776AB?style=flat-square">
-    <br>
     <img alt="SLAM · ROS 2 Jazzy + Cartographer" src="https://img.shields.io/badge/SLAM-ROS%202%20Jazzy%20%2B%20Cartographer-22314E?style=flat-square">
+    <br>
     <img alt="Vision · OpenCV + ONNX" src="https://img.shields.io/badge/Vision-OpenCV%20%2B%20ONNX-5C3EE8?style=flat-square">
     <img alt="Voice · Vosk + PipeWire" src="https://img.shields.io/badge/Voice-Vosk%20%2B%20PipeWire-0F766E?style=flat-square">
     <img alt="UI · Web Kiosk + PDF" src="https://img.shields.io/badge/UI-Web%20Kiosk%20%2B%20PDF-438A65?style=flat-square">
+    <img alt="Codebase · 91 Files / 15k+ LOC" src="https://img.shields.io/badge/Codebase-91%20Files%20%2F%2015k%2B%20LOC-D97706?style=flat-square">
+    <img alt="Metrics · 6 Categories / 84 Items" src="https://img.shields.io/badge/Metrics-6%20Categories%20%2F%2084%20Items-0284C7?style=flat-square">
   </p>
   <p>
-    <a href="#01--系统架构与数据流">系统架构</a> · <a href="#02--树莓派微服务拓扑与通信协议">服务与协议</a> · <a href="#03--核心子系统工程实现">核心实现</a> · <a href="#04--核心性能指标与六类测评证据">实测指标</a> · <a href="#05--建图成果与车载交互实拍">建图与界面</a> · <a href="#06--项目完成度与验证矩阵">完成度</a> · <a href="#07--快速验证部署与目录索引">部署与目录</a> · <a href="#08--工程踩坑复盘与后续规划">工程复盘</a>
+    <a href="#01--系统架构数据流与坐标系设计">系统架构</a> ·
+    <a href="#02--硬件平台-bom引脚映射与三路串口总线">硬件与总线</a> ·
+    <a href="#03--树莓派微服务拓扑与全栈通信协议手册">服务与协议</a> ·
+    <a href="#04--核心子系统深度工程实现">核心实现</a> ·
+    <a href="#05--核心性能指标与六类-84-项测评证据">实测指标</a> ·
+    <a href="#06--建图成果与车载交互实拍">建图与界面</a> ·
+    <a href="#07--项目完成度与验证矩阵">完成度</a> ·
+    <a href="#08--快速验证部署运维手册与仓库全景目录">部署与目录</a> ·
+    <a href="#09--工程踩坑复盘关键架构决策与后续规划">复盘与规划</a> ·
+    <a href="#10--项目海报角色设定与文档归档">海报与归档</a>
   </p>
 </div>
 
 ---
 
-**轮曲**是一套以 **STM32F103 实时电控底层** 与 **Raspberry Pi 5 边缘计算平台** 为双核心的模拟煤矿巷道履带巡检原型系统，横跨**嵌入式裸机 C、双向串口通信、Docker 化 ROS 2 SLAM、双摄视觉裂缝取证、离线中文语音交互、车载 HDMI Kiosk 界面与自动化 PDF 报告**全栈链路。
+**轮曲（Lunqu）**是一套以 **STM32F103 实时电控底层** 与 **Raspberry Pi 5 边缘计算平台** 为双核心的模拟煤矿巷道履带巡检原型系统。项目完整打通了从**裸机嵌入式 C 电机闭环与多传感采集、三路独立串口总线、Docker 容器化 ROS 2 Jazzy 二维激光 SLAM、顶板/侧壁双摄视觉裂缝取证、离线中文语音交互与回声抑制、车载 1024×600 HDMI Kiosk 界面，到 SQLite 缺陷归档与无头 Chromium A4 PDF 自动报告**的全栈软硬件工程链路。
 
-> **演示与验证口径**：现场演示采用**人工遥控 + 到点双摄取证 + 车载语音播报 + 自动巡检报告生成**；二维激光建图、Cartographer 纯定位与短距离坐标闭环作为独立实验模块分别验证，完整自主往返巡检仍在分段联调阶段。
+> **演示与验证口径**：现场演示采用**人工遥控 + 到点双摄取证 + 车载 HDMI 语音播报 + 自动巡检报告生成**；二维激光建图、Cartographer 纯定位与短距离坐标闭环作为独立实验模块分别验证，完整自主往返巡检仍在分段联调阶段。
 
 <p align="center">
-  <a href="docs/img/robot-prototype.jpg"><img src="docs/img/robot-prototype.jpg" width="660" alt="模拟巷道中的履带样机，装有雷达、双摄和车载屏"></a><br>
-  <sub>模拟煤矿巷道中的履带巡检样机实拍（集成 LD14P 激光雷达、顶板 CSI / 侧壁 USB 双摄、环境传感器阵列与车载 HDMI 屏）</sub>
+  <a href="docs/img/robot-prototype.jpg"><img src="docs/img/robot-prototype.jpg" width="680" alt="模拟巷道中的履带样机，装有雷达、双摄和车载屏"></a><br>
+  <sub>模拟煤矿巷道中的履带巡检样机实拍（集成 LD14P 2D 激光雷达、顶板 IMX219 CSI / 侧壁 USB 双摄、环境传感阵列与 7 寸车载 HDMI 屏）</sub>
 </p>
 
-### 工程规模与系统总览
+### 工程规模量化明细
 
-| 维度 | 实装内容与仓库量化统计 |
-| :--- | :--- |
-| **自研代码规模** | 公开仓库共收录 **90+ 个源码与配置文件、约 14,500+ 行自研代码**：STM32 嵌入式 C 固件 **45 文件（6,878 行）** + 树莓派服务/导航/前端 **35 文件（6,957 行）** + K210 边缘视觉实验 **6 文件（712 行）** + 绘图与复核脚本 **4 文件（457 行）** |
-| **边缘微服务编排** | 树莓派 5 宿主机部署 **9 个独立 Python/HTTP 守护服务** + **1 个 ROS 2 Jazzy Docker 容器** + **6 套 systemd 自启单元** + **4 页自研深色车载 Web UI** |
-| **硬件与传感总线** | **3 路独立串口**（USART1 树莓派双向遥测 / USART3 Wi-Fi 遥控 / UART4 K210 扩展）、**2 路 4 倍频正交编码器**、**4 类环境与测距传感器**（温度 / 光照 / MQ-2 / 超声波）、**2 路异构相机**（IMX219 CSI + USB 侧视）与 **LD14P 2D 激光雷达** |
-| **验证与证据资产** | **19 份工程与测评文档（2,000+ 行）**、**6 大类 84 项结构化实测指标表**（CSV / XLSX）、**6 份原始可复核数据文件**及零第三方依赖的 Python 复核脚本 |
+本公开仓库完整收录了自研嵌入式固件、边缘微服务、导航标定工具链、车载前端、systemd 运维单元及实测证据资产，共 **91 个源码/配置文件（15,057 行）** + **18 份工程与测评文档（2,000+ 行）**：
+
+| 工程子系统 | 仓库路径 | 文件数 | 代码 / 配置行数 | 核心技术栈与交付内容 |
+| :--- | :--- | ---: | ---: | :--- |
+| **STM32 实时电控固件** | [`firmware/stm32/`](firmware/stm32/) | 45 | 6,878 | Embedded C、18 kHz TIM5 PWM、TIM3+EXTI 双路 4 倍频编码器、50 ms 级联 PI、ADC1 环境传感、TIM4 超声波、三路串口 |
+| **树莓派核心微服务** | [`pi/`](pi/) | 8 | 3,030 | Python 3 标准库 + OpenCV/Picamera2/Vosk：串口桥接、CSI 相机流、双摄取证入库、PDF 报告、离线语音、轮速里程计、Docker 启动脚本 |
+| **导航标定与交互工具链** | [`pi/nav/`](pi/nav/) | 16 | 3,322 | 五步图形化标定面板、合成遥测单元测试、Cartographer 纯定位与地图导出、点停转正闭环、六步巡检引导页、Kiosk 切页、FFmpeg 推流与自检守护 |
+| **车载暗色前端界面** | [`pi/www/`](pi/www/) | 5 | 492 | 零框架原生 HTML/CSS/JS + Canvas 2D + WebSocket：`sensors` / `cams` / `defects` / `map` 四页暗色仪表与地图构建脚本 |
+| **系统运维与自启编排** | [`pi/systemd/`](pi/systemd/) | 7 | 166 | 6 套生产环境 `systemd` 单元（自启、重启拉起、PipeWire 环境变量注入、HDMI 音频 EDID 重探）与排障手册 |
+| **K210 边缘视觉实验** | [`firmware/k210/`](firmware/k210/) | 6 | 712 | CanMV MicroPython：OV2640 采图、模型校验、JSON 串口帧协议与树莓派接收端实验脚本 |
+| **绘图与数据复核脚本** | [`assets/`](assets/) · [`复核.py`](docs/evidence/metrics/原始数据/复核.py) | 4 | 457 | 系统架构图/指标图自动生成脚本 + 零第三方依赖的原始实测数据复核程序 |
+| **工程文档与测评证据** | [`docs/`](docs/) | 18+ | 2,000+ | 方案设计、硬件接线、ADR 决策记录、操作卡、**6 大类 84 项测评总表**（CSV / XLSX）与 **6 份原始可复核数据** |
+
+### 核心技术亮点总览
+
+| 实时电控与底盘闭环 | 边缘感知与二维 SLAM | 双摄视觉取证与报告 | 车载交互、语音与运维 |
+| :--- | :--- | :--- | :--- |
+| 18 kHz 无啸叫 PWM 驱动 | Pi 5 + Debian 13 Docker ROS 2 Jazzy | IMX219 顶板 3280×2464 全幅抓拍 | 1024×600 暗色四页 Kiosk |
+| TIM3 硬件 + EXTI 软件 4 倍频测速 | LD14P 6 Hz 雷达 udev 序列号锁定 | 1×–8× 传感器级 `ScalerCrop` 数字变焦 | 宿主页 + iframe 1 s 无白屏切页 |
+| 真实 `dt` 级联 PI（均速误差 0.15%） | 2 cm/px 巷道冻结栅格与纯定位 | TinyU-Net ONNX 95 ms CPU 推理 | PipeWire HDMI 音频掉声自愈 |
+| 履带有效轨距 `0.245 m` 标定建模 | 点停 + 原地转正 + 分段直行闭环 | Canny/霍夫长直线吊顶结构误报守卫 | Vosk 离线中文语音（98.9% 命中） |
+| 串口 600 ms 失联清零与双串口隔离 | 栅格节点自动重启看守防 4 GB OOM | SQLite 归档 + 一键导出 A4 PDF | `pw-dump -m` 播报回声抑制 |
 
 ---
 
-## 01 · 系统架构与数据流
+## 01 · 系统架构、数据流与坐标系设计
 
 ### 总体系统架构
 
@@ -47,100 +74,350 @@
 
 <sub>阅读说明：节点标签标明模块当前状态；实线表示已有实现链路，琥珀色虚线表示实验或条件链路，灰色点线表示规划方向。具体验收边界见「项目完成度与验证矩阵」。</sub>
 
+### 硬件互联与分层控制拓扑
+
+```mermaid
+flowchart LR
+  subgraph HW["底盘传感与执行层"]
+    M["左右履带电机<br/>TIM5 18kHz PWM"]
+    ENC["双路4倍频编码器<br/>TIM3 + EXTI0/1"]
+    SEN["环境传感阵列<br/>热敏/光敏/MQ2/超声"]
+    WIFI["Wi-Fi 模块<br/>MT7620N TCP:2001"]
+    LIDAR["LD14P 2D雷达<br/>6Hz /dev/ldlidar"]
+    CAM1["IMX219 CSI顶摄<br/>3280x2464"]
+    CAM2["USB 侧视相机<br/>1280x720@30"]
+  end
+
+  subgraph MCU["实时电控层 · STM32F103"]
+    PI["50ms 级联PI速度环<br/>前馈+均速+差速同步"]
+    UART["三路独立串口<br/>USART1/USART3/UART4"]
+    SAFE["600ms 串口失联清零<br/>安全兜底"]
+  end
+
+  subgraph PI5["边缘计算层 · Raspberry Pi 5 (Debian 13)"]
+    SR["sensor_reader :8002<br/>10Hz遥测 &amp; 控制桥"]
+    CS["cam_stream :8001<br/>MJPEG &amp; 全幅抓拍"]
+    MR["mjpeg_relay :8013<br/>FFmpeg 30fps直通"]
+    DS["defect_service :8003<br/>裂缝检测/SQLite/PDF/播报"]
+    VS["voice_service :8009<br/>Vosk离线语音+回声抑制"]
+    MF["manual_flow :8010<br/>六步巡检引导页"]
+    SC["screen_ctl :8011<br/>Kiosk宿主页+切页"]
+    CV["calib_server :8005<br/>五步里程计标定"]
+  end
+
+  subgraph ROS["Docker 容器 · ROS 2 Jazzy"]
+    ODOM["wheel_odom.py<br/>时间戳去重积分"]
+    CARTO["Cartographer 2D<br/>建图 / 纯定位"]
+    BRIDGE["rosbridge :9090<br/>WebSocket"]
+  end
+
+  subgraph UI["人机交互与输出层"]
+    HDMI["7寸 1024x600 车载屏<br/>Chromium Kiosk"]
+    AUDIO["HDMI 喇叭<br/>PipeWire pw-play"]
+    PDF["A4 巡检报告 PDF<br/>&amp; 手机 Web 遥控"]
+  end
+
+  ENC --> PI
+  SEN --> UART
+  PI --> M
+  SAFE --> PI
+  WIFI -- "USART3 9600" --> UART
+  UART <-- "USART1 115200" --> SR
+  LIDAR --> CARTO
+  SR -- "HTTP /data" --> ODOM
+  ODOM -- "/odom &amp; TF" --> CARTO
+  CARTO --> BRIDGE
+  CAM1 --> CS
+  CAM2 --> MR
+  CS -- "/snap_full" --> DS
+  MR -- "侧视帧" --> DS
+  SR -- "里程/距离" --> DS
+  VS -- "急停 / 事件" --> SR
+  MF --> DS
+  MF --> SR
+  SC --> HDMI
+  BRIDGE --> HDMI
+  DS --> AUDIO
+  DS --> PDF
+```
+
 ### 程序模块与三条核心数据流
 
 系统按「**底盘控制与遥测**」「**双摄取证与报告**」「**ROS 2 建图与定位**」三条独立链路解耦，任一模块可单独启动、联调与回归测试：
 
 ![程序模块与数据流：底盘控制与遥测、双摄取证与报告、ROS 2 建图与定位](docs/img/program-data-flow-desktop.png)
 
-### 硬件外设与三路串口总线分配
+### 六步巡检端到端交互时序
 
-| 外设 / 总线 | 硬件接口与引脚 | 速率 / 参数 | 职责与实现状态 |
-| :--- | :--- | ---: | :--- |
-| **STM32 ↔ 树莓派主链路** | USART1（`PA9/PA10`，板载 CH340 或 GPIO UART 择一） | 115200 8N1 | 双向通信：下发 `$C/$P/$M/$B` 控制与调参指令，10 Hz 上报 `#TH=...` 传感器与轮速遥测 |
-| **Wi-Fi 无线遥控链路** | USART3（`PB10/PB11`，MT7620N 模块） | 9600 8N1 | 与 USART1 物理隔离互不冲突，接收 `FF ... FF` 遥控帧并接入底盘速度环 |
-| **K210 边缘视觉扩展口** | UART4（`PC10/PC11`，CanMV K210） | 115200 8N1 | 预留 `AV,<左>,<中>,<右>,<动作>,<强度>` 避障帧协议（当前 `REMOTE_DRIVE=1` 下未启用） |
-| **履带双路电机与编码器** | PWM：`TIM5_CH1/2 (PA0/PA1)`；方向：`PC6–PC9`；左编码器 `TIM3 (PA6/PA7)`；右编码器 `EXTI0/1 (PB0/PB1)` | 18 kHz PWM / 4 倍频 1804 counts/圈 | 级联 PI 闭环调速（700–4300 counts/s），`TIM_SetCompare` 消除重初始化毛刺 |
-| **环境与测距传感阵列** | ADC1 12 位：热敏 `PA4`、光敏 `PA5`、MQ-2 `PA2`；超声 `TIM4 (PC4/PC5)`；蜂鸣器 `PA3` | 10 Hz 打包上报 | 温度、光照强度、气敏相对基线、前方超声测距与蜂鸣器上电自检 |
-| **感知与显示终端** | LD14P（USB CH9102 udev 绑定 `/dev/ldlidar`）、IMX219（CAM0）、USB 侧视相机、7 寸 1024×600 HDMI 屏 | 雷达 6 Hz / 双摄 30 fps 预览 | 2D 扫描建图、顶板全幅抓拍（3280×2464）、侧壁裂缝监测、车载 Kiosk 显示与 HDMI 语音播报 |
+```mermaid
+sequenceDiagram
+  autonumber
+  actor OP as 巡检操作员 (车屏/手机)
+  participant MF as manual_flow (:8010)
+  participant SR as sensor_reader (:8002)
+  participant STM as STM32F103 电控
+  participant CAM as 双摄 (:8001 / :8013)
+  participant DS as defect_service (:8003)
+  participant PW as PipeWire HDMI 音频
 
-详细引脚排布、编码器线序坑点与 Pi 5 外设配置见 [硬件与网络说明](docs/硬件与网络.md) · [巡检车电控实现](docs/电控实现.md)。
+  OP->>MF: ① 点击「开始巡检」
+  MF->>DS: POST /speak (开场语音)
+  DS->>PW: 检查 sink / 自愈 → pw-play 播报
+  OP->>SR: ② 遥控行进 (/cmd 或 Wi-Fi FF 帧)
+  SR->>STM: USART1 下发 $C,vL,vR (115200)
+  STM->>STM: 50ms 级联 PI 闭环 + 18kHz PWM 驱动
+  STM-->>SR: 10Hz 上报 #TH=...,DIST=...,VL=...,VR=...
+  OP->>MF: ③④ 到达检测点，点击「拍照取证」
+  MF->>DS: GET /capture?cam=top&quiet=1 & cam=side
+  DS->>CAM: 拉取顶板 /snap_full (3280x2464) 与侧壁帧
+  CAM-->>DS: 返回原始图像
+  DS->>DS: TinyU-Net / 形态学分割 + 宽度估计 + 写入 SQLite
+  DS-->>MF: 返回缺陷统计 (count, width_mm, annot)
+  MF->>DS: 播报站点结论 (p1_ok / p1_crack)
+  OP->>MF: ⑤⑥ 返回起点，点击「结束并生成报告」
+  MF->>DS: GET /report.pdf?since=<start_ts>
+  DS-->>OP: 无头 Chromium 渲染输出 A4 PDF 报告
+```
 
----
+### ROS 2 TF 坐标系树与模式分工
 
-## 02 · 树莓派微服务拓扑与通信协议
+```mermaid
+flowchart TD
+  MAP["map 坐标系<br/>全局固定地图原点"]
+  ODOM["odom 坐标系<br/>连续里程计原点"]
+  BASE["base_link 坐标系<br/>履带底盘几何中心"]
+  LASER["laser 坐标系<br/>LD14P 雷达中心"]
 
-树莓派 5 宿主机采用轻量 Python 标准库 + OpenCV/FFmpeg 构建松耦合微服务集群，避免单一进程崩溃拖垮整车；ROS 2 Jazzy 运行在 `--network host` Docker 容器内，通过本地 HTTP/TF 接口与宿主机互通：
-
-| 端口 | 服务脚本 / systemd 单元 | 核心接口与功能 |
-| ---: | :--- | :--- |
-| `:8000` | [`pi/stack_inner.sh`](pi/stack_inner.sh)（Docker `lidar-stack`） | 启动 LD14P 驱动、[`wheel_odom.py`](pi/wheel_odom.py)、Cartographer、栅格节点自动重启环与 rosbridge（`:9090`） |
-| `:8001` | [`pi/cam_stream.py`](pi/cam_stream.py) | IMX219 CSI 顶板相机 Picamera2 服务：MJPEG 预览、传感器级数字变焦 `/zoom?z=1..8`、`/snap_full` 全幅抓拍与 6 s 掉帧看门狗 |
-| `:8002` | [`pi/sensor_reader.py`](pi/sensor_reader.py) | STM32 串口桥接：`/data` 10 Hz JSON 遥测、`/cmd?l=&r=` 速度控制、`/tune` 在线 PI 调参、30 分钟滚动历史 JSONL |
-| `:8003` | [`pi/defect_service.py`](pi/defect_service.py) + [`pi/report_page.py`](pi/report_page.py) | 双摄拍照取证 `/capture?cam=top\|side`、SQLite 缺陷库、`/gallery` 图墙、`/report` & `/report.pdf` 批次报告、`/speak` HDMI 播报自愈 |
-| `:8005` | [`pi/nav/calib_server.py`](pi/nav/calib_server.py)（`calib-web.service`） | 五步图形化里程计标定面板：链路自检 / 原地转圈求轨距 / 推车或自动直行求 CPM / 写入配置 / `/odom` 复核 |
-| `:8009` | [`pi/voice_service.py`](pi/voice_service.py) | Vosk 中文离线关键词识别（开始巡检/停/拍照/继续/返回）、长轮询 `/events`、PipeWire 播报回声抑制与急停直连 |
-| `:8010` | [`pi/nav/manual_flow.py`](pi/nav/manual_flow.py)（`manual-flow.service`） | 车载/手机六步巡检大按钮引导页（含防连点 3 s 冷却锁、`/api/estop` 急停、单趟报告 `since=` 过滤） |
-| `:8011` | [`pi/nav/screen_ctl.py`](pi/nav/screen_ctl.py)（`kiosk-ctl.service`） | 车载 1024×600 屏幕宿主页 `/host` + iframe 秒级无白屏切页（`/go?url=`）、远程截图 `/shot.png` 与进程看守 |
-| `:8013` | [`pi/nav/mjpeg_relay.py`](pi/nav/mjpeg_relay.py)（`mjpeg-relay.service`） | USB 侧视相机 FFmpeg 30 fps 原样直通转发 + 4 s 无数据强杀拉起看门狗 |
-| `:8014` | [`pi/nav/selfcheck.py`](pi/nav/selfcheck.py)（`selfcheck.service`） | 整机服务自检与自愈守护进程（默认 disabled，按需启用） |
-| — | [`pi/systemd/hdmi-audio-fix.service`](pi/systemd/hdmi-audio-fix.service) | 开机重探 HDMI EDID 音频通道，解决树莓派 RP1 PipeWire 音频 sink 丢失问题 |
-
-### 关键通信帧与数据契约
-
-```text
-# 1. STM32 -> 树莓派 10 Hz 遥测帧（USART1, 115200 8N1, VL/VR 单位已为 counts/s）
-#TH=236,LIG=19,MQ2=273,MQR=100,DIST=853,VL=1500,VR=1500\r\n
-
-# 2. 树莓派 -> STM32 控制与在线调参指令
-$C,1500,1500\n            # 双轮目标速度（counts/s，范围 ±4300）
-$P,4,40,30,300\n          # 在线修改速度环参数（kp_div, ki_div, ff_pct, trim_lim）
-
-# 3. 缺陷记录 SQLite 核心字段（pi/defect_service.py, ~/defects.db）
-defects(id, ts, mileage_m, width_mm, conf, pixels, dist_mm, raw, annot, note, acked)
+  MAP -- "Cartographer 发布<br/>建图模式: 实时闭环修正<br/>纯定位模式: 加载冻结 .pbstream" --> ODOM
+  ODOM -- "wheel_odom.py 发布 (10Hz 去重积分)<br/>CPM=8860, W_eff=0.245m" --> BASE
+  BASE -- "static_transform_publisher<br/>静态外参标定" --> LASER
 ```
 
 ---
 
-## 03 · 核心子系统工程实现
+## 02 · 硬件平台 BOM、引脚映射与三路串口总线
 
-### ① STM32 底层电控与双轮速度闭环
+### 硬件平台与外设清单（BOM）
 
-- **高频无啸叫驱动**：将 TIM5 电机 PWM 载波从 1 kHz 抬升至 **18 kHz**（消除人耳敏感频段啸叫），改用单条 `TIM_SetCompare` 更新占空比消除 20 Hz 重初始化毛刺，并修复旧驱动 `v=0` 下溢满速隐患。
-- **异构双路 4 倍频测速**：受限于定时器资源，左轮使用 **TIM3 硬件正交解码**（`PA6/PA7`），右轮实现 **EXTI0/EXTI1 软件 4 倍频正交解码**（`PB0/PB1`，同抢占优先级防丢脉冲），通过 `ENC_LEFT_INVERT` 软件校正两轮极性。
-- **真实 `dt` 级联 PI 与超时边界**：主循环以 **50 ms** 为 PI 更新门槛按真实间隔计算 `counts/s`（`dt > 400 ms` 保护置零），支持前馈 + PI 微调 + 左右轮同步补偿。串口来源（`s_src == 1`）下至少一轮目标非零且 `now - s_rd_last > 600 ms` 时清零轮速目标；`$C/$P/$M/$B` 与 Wi-Fi 帧均会刷新 `s_rd_last`，主循环先处理 Wi-Fi 帧（`s_src = 2`）再处理 USART1 行（`s_src = 1` 并重置 PI 基准）。若当前控制源为 Wi-Fi（`s_src == 2`），断链后固件保留上一目标，现场仍需以人工接管/断电为最终安全兜底。
-- **源码入口**：[主循环 `main.c`](firmware/stm32/User/main.c) · [编码器 `Encoder.c`](firmware/stm32/User/Modules/Encoder.c) · [电机驱动 `Motor.c`](firmware/stm32/User/Modules/Motor.c) · [传感器 `Sensor.c`](firmware/stm32/User/Modules/Sensor.c) · [超声波 `Sonar.c`](firmware/stm32/User/Modules/Sonar.c)
+| 类别 | 选型与型号 | 接口 / 总线 | 关键规格与实测说明 |
+| :--- | :--- | :--- | :--- |
+| **实时电控主控** | STM32F103RCT6（轮趣 V25 驱动板） | USART1 / USART3 / UART4 | 72 MHz Cortex-M3；负责电机闭环、编码器解码、环境传感与失联保护（无板载 IMU） |
+| **边缘计算主机** | Raspberry Pi 5 Model B Rev 1.0 | GPIO UART / USB 3.0 / CSI / HDMI | 4 GB RAM，Debian 13 trixie aarch64，内核 `6.18.50+rpt-rpi-2712` |
+| **二维激光雷达** | 乐动 LD14P 单线激光雷达 | USB 转串口（CH9102 `1a86:55d4`） | 6.0 Hz 扫描、约 667 束/圈；udev 按序列号锁定为 `/dev/ldlidar`（`MODE="0666"`） |
+| **顶板视觉相机** | IMX219 800 万像素 CSI 相机（CAM0） | MIPI-CSI 22-pin | 无 EEPROM，需 `dtoverlay=imx219,cam0`；全幅 `3280×2464`，支持 1×–8× `ScalerCrop` |
+| **侧壁视觉相机** | Microdia USB 相机（`0c45:64ab`） | USB 2.0 UVC | MJPG `1280×720@30` 直通转发，用于侧壁裂缝监测与抓拍 |
+| **履带驱动与编码器** | 双路直流减速电机 + 红色后盖霍尔编码器 | TIM5 PWM + TIM3 / EXTI0-1 | 4 倍频 **1804 counts/圈**；左轮接驱动板 B 路、右轮接 A 路（`LEFT_ON_B=1`） |
+| **环境与测距阵列** | 热敏 / 光敏 / MQ-2 气敏 / HC-SR04 超声 | ADC1（12-bit）+ TIM4 捕脉冲 | 10 Hz 打包为 `#TH=,LIG=,MQ2=,MQR=,DIST=`；实时监测温度、光照、烟雾与前向距 |
+| **无线遥控模块** | Robot-Link V5.0 MT（MT7620N / OpenWRT） | USART3（9600 8N1） | 默认 AP 模式，TCP `2001` 透传 `FF ... FF` 遥控帧，与 USART1 物理隔离 |
+| **车载显示与音频** | 7 寸 `1024×600` HDMI 屏（带内置喇叭） | `HDMI-A-1`（DRM EDID 注入） | 内核 cmdline 锁定 `1024x600@60`；音频走 PipeWire `pw-play`（150% 增益） |
+| **边缘视觉扩展** | 创乐博 CanMV K210（OV2640 + ST7789V） | UART4（115200 8N1） | 预留 `AV,...` 视觉避障与 JSON 实验扩展口（当前 `REMOTE_DRIVE=1` 下关闭） |
+| **供电系统** | 底盘 12V 电池 + Pi 5 独立 **5V/5A (27W)** | 独立降压 / Type-C PD | **强制要求 5V/5A**：欠压（`throttled!=0x0`）会导致 CH9102 反复重枚举与雷达断流 |
 
-### ② 履带里程计标定、去重积分与合成自测
+### STM32 外设、定时器与引脚分配全表
 
-- **消除 100× 单位错与 2× 重复积分**：排查发现 STM32 上报的 `VL/VR` 已换算为 `counts/s`（早期再乘 100 导致里程虚高 100 倍）；同时 ROS 里程计节点 20 Hz 轮询 10 Hz 遥测会把同一帧积分两遍，改为**按 `/data` 的 `ts` 时间戳去重积分**后与理论值完全对齐。
-- **履带有效轨距建模**：履带原地转向存在明显接地刮擦，直接套用几何轮距 `0.185 m` 会导致航向严重偏低；经原地转圈标定反推**有效轨距 `0.245 m`**（较几何值 +32%），直线两段卷尺互证定出 **`8860 counts/m`**（与理论 `1804 / 0.204 = 8843` 相差 0.19%）。
-- **无实车单元测试**：配套 [`selftest_calib.py`](pi/nav/selftest_calib.py) 与 [`fake_data.py`](pi/nav/fake_data.py)，可在主机端注入合成遥测帧独立校验采样、去重与积分逻辑（偏差 0.00%）。
-- **源码入口**：[轮速里程计 `wheel_odom.py`](pi/wheel_odom.py) · [标定 CLI `calib.py`](pi/nav/calib.py) · [标定面板 `calib_server.py`](pi/nav/calib_server.py) · [标定操作卡](docs/里程计标定操作卡.md)
+| 功能模块 | STM32 外设 / 通道 | 物理引脚 | 电气与软件配置 |
+| :--- | :--- | :--- | :--- |
+| **右轮电机（A 路）** | `TIM5_CH1` + GPIO | `PA0` (ENA), `PC6` (IN1), `PC7` (IN2) | 18 kHz PWM（`PSC=3, ARR=999`），CCR 200–1000，`TIM_SetCompare` 无毛刺更新 |
+| **左轮电机（B 路）** | `TIM5_CH2` + GPIO | `PA1` (ENB), `PC8` (IN3), `PC9` (IN4) | 同上，`#define LEFT_ON_B 1` 映射硬件接线 |
+| **左轮 4 倍频编码器** | `TIM3` 硬件正交模式 | `PA6` (A 相 / 舵机1), `PA7` (B 相 / 舵机4) | `ICFilter=10`，`ENC_LEFT_INVERT=1` 软件统一正转符号 |
+| **右轮 4 倍频编码器** | `EXTI0` / `EXTI1` 软件正交 | `PB0` (A 相 / 舵机3), `PB1` (B 相 / 舵机2) | 双边沿中断，同抢占优先级防丢计数，4 倍频与左轮严格一致 |
+| **STM32 ↔ 树莓派** | `USART1`（双向 + RXNE） | `PA9` (TX1), `PA10` (RX1) | **115200 8N1**；发 `#TH=/#RD=` 遥测，收 `$C/$P/$M/$B` 指令（CH340 与 Pi GPIO 择一） |
+| **Wi-Fi 遥控模块** | `USART3`（中断接收） | `PB10` (TX3), `PB11` (RX3) | **9600 8N1**；收 `FF <模式> <内容> <预留> FF` 并经 `Wifi_Bridge_Task` 接入速度环 |
+| **K210 视觉扩展** | `UART4` | `PC10` (TX4), `PC11` (RX4) | **115200 8N1**；收 `AV,<左>,<中>,<右>,<动作>,<强度>`，避开 CH340 抢线冲突 |
+| **环境传感 ADC** | `ADC1`（12 位采样） | `PA4` (热敏), `PA5` (光敏), `PA2` (MQ-2) | 分别占用 8 路舵机排针的 5 / 6 / 7 号口 |
+| **超声波与蜂鸣器** | `TIM4` 计时 + GPIO | `PC4` (TRIG), `PC5` (ECHO / 车灯二选一), `PA3` (蜂鸣器) | 前向测距单位 `mm`（无回波返回负值）；板载 LED1=`PB5` 低电平亮 |
+| **系统时钟节拍** | `SysTick` | 内部时钟 72 MHz | **1 ms** 中断周期（`SystemCoreClock / 1000`），驱动毫秒计时与超时判定 |
 
-### ③ Docker ROS 2 Jazzy 建图、纯定位与短程闭环
-
-- **Pi 5 + Debian 13 容器化部署**：因系统源无原生 ROS 1 / ROS 2 运行时，基于 `ros:jazzy-ros-base` 构建轻量化 2D SLAM 镜像，结合 udev 序列号锁定 LD14P 串口，并在 [`stack_inner.sh`](pi/stack_inner.sh) 内为 `cartographer_occupancy_grid_node` 加入自动重启看守，防止 4 GB 内存环境下栅格节点静默退出导致地图空白。
-- **长直巷道防发散调参**：模拟巷道含平行长直墙与玻璃反射面，将 Cartographer 匹配量程从 6.0 m 回调至 **3.0 m**、分辨率收细至 **0.02 m/px** 后成功保留端墙约束并消除扫描发散；另编写 [`map_to_pgm.py`](pi/nav/map_to_pgm.py)、[`scan_dump.py`](pi/nav/scan_dump.py) 与 [`mapwatch.py`](pi/nav/mapwatch.py) 辅助地图导出、原始扫描核对与漂移监控。
-- **纯定位与点停转正闭环**：[`localize.sh`](pi/nav/localize.sh) 采用 `load_frozen_state=false` 加载 `.pbstream` 续用轨迹规避 topic 占用报错；[`pose_log.py`](pi/nav/pose_log.py) 以 10 Hz 拼出 `map→base_link` 位姿日志；针对履带连续差速转向权限弱（≈0.5°/s），[`lap4.py`](pi/nav/lap4.py) 拆分为**点停 + 原地转正 + 分段直行**并叠加越界停车护栏。
-
-### ④ 双摄视觉裂缝取证、结构守卫与报告自动化
-
-- **异步抓拍不拖慢预览**：顶板 IMX219 与侧壁 USB 相机各自独立推流预览；停车按键触发后由 `:8003` 分别拉取顶板 `/snap_full`（3280×2464）与侧壁帧执行裂缝分割、画框与宽度估计，保存原图/标注图并写入 SQLite。
-- **轻量化推理与结构场景误报抑制**：TinyU-Net（0.49 M 参数 / 1.95 MB ONNX）在树莓派 CPU 上单张推理 **95 ms**（合成数据测试 Dice **0.898**）；实验对比了原生分块推理（2.2 px 细缝检出 4/4 vs 缩图 2/4）与 4 方向线状黑帽 + PCA 形状分析，并针对仰视吊顶误报引入 **Canny + 霍夫长直线结构场景守卫**，使吊顶误报从 8–11 条/帧压降至 ≤2 条/帧（结构场景整帧静默）。
-- **批次化巡检报告与 A4 PDF**：[`report_page.py`](pi/report_page.py) 按相邻记录 >10 min 自动切分巡检批次、按 0.3 m 里程分档去重统计检查站数，支持网页回看、打印及无头 Chromium 一键导出 A4 PDF。
-
-### ⑤ 车载 HDMI Kiosk、音频自愈与离线语音控制
-
-- **无白屏四页 Kiosk**：车载 7 寸 1024×600 屏通过内核 cmdline 固定分辨率并关闭幽灵 `HDMI-2` 输出；[`screen_ctl.py`](pi/nav/screen_ctl.py) 维持常驻宿主页 + iframe 切页（约 1 s 切换、不重启 Chromium、不闪白屏），[`pi/www/`](pi/www/) 统一采用暖灰暗底 + 琥珀高亮（`#f5bd59`）深色仪表视觉语言。
-- **PipeWire 音频自愈与 systemd 排障**：树莓派 RP1 HDMI 音频走 `pw-play`（`aplay` 静默无效），通过显式配置 `XDG_RUNTIME_DIR=/run/user/1000` 并在每次播报前检测/触发 `hdmi-audio-fix.sh` 实现掉声自愈；同时根治了 `After=graphical.target` + `WantedBy=multi-user.target` 造成的 systemd 排序环服务丢失问题（详见 [`pi/systemd/README.md`](pi/systemd/README.md)）。
-- **离线中文语音与回声抑制**：[`voice_service.py`](pi/voice_service.py) 集成 Vosk 中文小模型（95 条多音色合成语料离线命中 **94/95 = 98.9%**、20 条负样本零误触发），通过监听 `pw-dump -m` 在自身/车端播报期间自动静音防回声触发。
+> 详细 6 针编码器线序坑点、厂商丝印勘误、树莓派 `config.txt` 覆盖项与网络拓扑见 [硬件与网络说明](docs/硬件与网络.md) · [巡检车电控实现](docs/电控实现.md)。
 
 ---
 
-## 04 · 核心性能指标与六类测评证据
+## 03 · 树莓派微服务拓扑与全栈通信协议手册
 
-2026-12-04 证据快照。下表汇总六大类 84 项测评记录中的关键指标、标定口径与实测边界，全部原始数据、分项说明与可复现脚本均已归档在 [指标证据归档](docs/evidence/metrics/README.md) · [CSV 总表](docs/evidence/metrics/指标数据总表.csv) · [Excel 总表](docs/evidence/metrics/指标数据总表.xlsx) · [复核脚本](docs/evidence/metrics/原始数据/复核.py)。
+### 边缘微服务与容器编排总表
+
+树莓派 5 宿主机采用**零重型框架的轻量 Python 标准库 + OpenCV/FFmpeg 微服务架构**，按功能拆分进程，单模块故障可由 `systemd` 独立自愈而不影响整车安全；ROS 2 Jazzy 运行在 `--network host` Docker 容器内，通过本地 HTTP/TF 与宿主机解耦互通：
+
+| 端口 | 服务脚本 / systemd 单元 | 核心职责与容错机制 |
+| ---: | :--- | :--- |
+| `:8000` | [`pi/stack_inner.sh`](pi/stack_inner.sh)（Docker `lidar-stack`） | 容器内拉起 LD14P 驱动、[`wheel_odom.py`](pi/wheel_odom.py)、Cartographer、栅格节点自动重启环与静态网页 |
+| `:8001` | [`pi/cam_stream.py`](pi/cam_stream.py) | IMX219 CSI 顶板相机 Picamera2 服务：多播 MJPEG、传感器级数字变焦、`/snap_full` 全幅抓拍与 **6 s 无帧看门狗** |
+| `:8002` | [`pi/sensor_reader.py`](pi/sensor_reader.py) | STM32 串口桥接：HTTP/1.1 Keep-Alive、10 Hz `/data` JSON、`/cmd` 限幅控制、`/tune` 在线调参、30 min 滚动历史 |
+| `:8003` | [`pi/defect_service.py`](pi/defect_service.py) + [`pi/report_page.py`](pi/report_page.py) | 双摄拍照取证、裂缝分割与宽度估计、SQLite 缺陷库、`/gallery` 图墙、`/report` & `/report.pdf`、`/speak` HDMI 播报自愈 |
+| `:8005` | [`pi/nav/calib_server.py`](pi/nav/calib_server.py)（`calib-web.service`） | 五步图形化里程计标定面板：链路自检 / 原地转圈求轨距 / 推车或自动直行求 CPM / 写入环境配置 / `/odom` 复核 |
+| `:8009` | [`pi/voice_service.py`](pi/voice_service.py) | Vosk 中文离线关键词识别（5 指令）、长轮询 `/events`、PipeWire 播报回声抑制、ack 语音确认与急停直连 |
+| `:8010` | [`pi/nav/manual_flow.py`](pi/nav/manual_flow.py)（`manual-flow.service`） | 车载/手机六步巡检大按钮引导页（3 s 防连点冷却锁、`/api/estop` 急停、按 `since=` 过滤本次报告） |
+| `:8011` | [`pi/nav/screen_ctl.py`](pi/nav/screen_ctl.py)（`kiosk-ctl.service`） | 车载 `1024×600` 屏幕宿主页 `/host` + iframe 秒级无白屏切页、远程截图 `/shot.png` 与浏览器进程看守 |
+| `:8013` | [`pi/nav/mjpeg_relay.py`](pi/nav/mjpeg_relay.py)（`mjpeg-relay.service`） | USB 侧视相机 FFmpeg 30 fps 原样直通转发 + **4 s 无数据强杀拉起看门狗** |
+| `:8014` | [`pi/nav/selfcheck.py`](pi/nav/selfcheck.py)（`selfcheck.service`） | 整机服务健康巡检与自愈守护进程（默认 disabled，按需启用） |
+| `:9090` | `rosbridge_server`（容器内） | 向车载雷达前端 WebSocket 推送 `/map`、`/scan`、`/scan_matched_points2`、`/tf` 与 `/tracked_pose` |
+| — | [`pi/systemd/hdmi-audio-fix.service`](pi/systemd/hdmi-audio-fix.service) | 开机重探 HDMI EDID 音频通道并重启 wireplumber，根治树莓派 RP1 PipeWire 音频 sink 丢失 |
+
+### 全栈 HTTP REST & WebSocket API 速查
+
+| 服务端口 | 方法与路径 | 参数 / 负载 | 返回与行为说明 |
+| ---: | :--- | :--- | :--- |
+| `:8001` | `GET /cam.mjpg` · `/snap.jpg` | — | 顶板相机多播 MJPEG 流 / 预览单帧快照 |
+| `:8001` | `GET /snap_full` | `w=3280&h=2464` | 暂停编码器切静态模式抓全幅图后恢复视频流（约 1–2 s） |
+| `:8001` | `GET /zoom` · `/stats.json` | `z=1..8` | 调整 libcamera `ScalerCrop` 数字变焦 / 查询帧率、帧龄与当前倍数 |
+| `:8002` | `GET /data` · `/history` | `secs=1800` | 返回最新 10 Hz 传感器与轮速 JSON / 30 分钟滚动历史序列 |
+| `:8002` | `GET /cmd` · `/tune` | `l=&r=` / `kp=&ki=&ff=&trim=` | 下发 `$C` 双轮目标速度（夹限 ±4300 counts/s）/ 在线修改 `$P` PI 参数 |
+| `:8003` | `GET /capture` | `cam=top\|side&note=&quiet=1` | 触发指定相机抓拍、执行裂缝检测与画框、入库 SQLite（`quiet=1` 静音） |
+| `:8003` | `GET /gallery` · `/api/list` | `limit=20` | 缺陷图墙管理页面 / 分页查询缺陷记录 JSON |
+| `:8003` | `GET /report` · `/report.pdf` | `batch=0` / `all=1` / `since=<ts>` | 批次汇总 HTML 报告 / 无头 Chromium 一键渲染导出 A4 PDF |
+| `:8003` | `POST /speak` · `GET /health` | `key=` 或文本 | 检测 PipeWire sink（缺失则自动触发自愈）并以 150% 音量播报 |
+| `:8005` | `GET /` · `POST /api/*` | 标定步骤参数 | 五步里程计标定 Web UI（含 0.2 s 重发 `$C` 自动直行与急停） |
+| `:8009` | `GET /events` · `POST /cmd` | `since=<seq>&wait=25` / `name=` | 离线语音事件长轮询（1.5 s 去重）/ Web 按钮兜底触发命令 |
+| `:8010` | `GET /` · `POST /api/estop` | — | 六步手动巡检流程引导页 / 立即广播零速急停 |
+| `:8011` | `GET /host` · `/go` · `/shot.png` | `url=<target>` | 车载 Kiosk 宿主页 / 约 1 s 无白屏 iframe 切页 / X11 远程截屏 |
+| `:9090` | `WS ws://<pi>:9090` | rosbridge JSON | 订阅 `/map`（OccupancyGrid）、`/scan`（best_effort）、`/tf` |
+
+### 关键通信帧、JSON 负载与 SQLite 契约
+
+```text
+# 1. STM32 -> 树莓派 10 Hz 遥测帧（USART1, 115200 8N1；VL/VR 单位已为 counts/s）
+#TH=236,LIG=19,MQ2=273,MQR=100,DIST=853,VL=1500,VR=1500\r\n
+
+# 2. 树莓派 -> STM32 控制与在线调参指令（USART1, 115200 8N1）
+$C,1500,1500\n            # 双轮目标速度（counts/s，有效范围 ±4300，600 ms 超时清零）
+$P,4,40,30,300\n          # 在线修改速度环参数（kp_div=4, ki_div=40, ff_pct=30%, trim_lim=300）
+
+# 3. Wi-Fi 遥控帧（USART3, 9600 8N1）与 K210 扩展帧（UART4, 115200 8N1）
+FF <mode> <val> <rsv> FF  # 0x00 手动方向 / 0x02 档位 0~100 映射 700~4300 counts/s / 0x04 车灯
+AV,<left>,<mid>,<right>,<act>,<strength>\n   # K210 3x3 区域避障分级帧（0~3 距离等级）
+```
+
+```json
+// GET http://<pi>:8002/data 实时遥测 JSON 样例（已启用 CORS）
+{
+  "ok": true, "th": 23.6, "lig": 19, "mq2": 273, "mqr": 100,
+  "dist_mm": 853, "vl": 1500, "vr": 1500, "age_ms": 42,
+  "port": "/dev/ttyAMA0", "ts": 1795243348.98
+}
+
+// GET http://<pi>:8009/events 离线语音事件 JSON 样例（seq 持久化防重启回退）
+{
+  "seq": 3, "cmd": "shot", "label": "拍照", "text": "拍 一 张",
+  "src": "voice", "ts": 1795949612.3
+}
+```
+
+```sql
+-- 树莓派缺陷取证库核心表结构（pi/defect_service.py, ~/defects.db）
+CREATE TABLE defects (
+  id        INTEGER PRIMARY KEY AUTOINCREMENT,
+  ts        REAL,       -- 抓拍 Unix 时间戳（用于 10 min 自动切分巡检批次）
+  mileage_m REAL,       -- 累计估算里程（用于 0.3 m 站点分档去重）
+  width_mm  REAL,       -- 裂缝最大估算宽度（mm）
+  conf      REAL,       -- 分割/检测置信度
+  pixels    INTEGER,    -- 裂缝掩膜像素面积
+  dist_mm   INTEGER,    -- 抓拍瞬间前向超声距离（mm）
+  raw       TEXT,       -- 原始图像路径
+  annot     TEXT,       -- 红框标注图像路径
+  note      TEXT,       -- 站点/相机备注（cam=top|side）
+  acked     INTEGER     -- 车载端弹窗确认标志
+);
+```
+
+---
+
+## 04 · 核心子系统深度工程实现
+
+### ① STM32 实时电控、级联 PI 闭环与固件模块全景
+
+- **高频无啸叫驱动**：将 TIM5 电机 PWM 载波从 `1 kHz`（`PSC=71`）抬升至 **`18 kHz`**（`PSC=3, ARR=999`）彻底消除人耳敏感频段啸叫；改用单条 `TIM_SetCompare` 更新占空比消除 20 Hz 调速时的重初始化毛刺，并修复旧驱动 `v=0` 下溢为 `65535` 导致满速的隐患。
+- **异构双路 4 倍频正交解码**：左轮使用 **TIM3 硬件正交模式**（`PA6/PA7`, `ICFilter=10`），右轮在 **EXTI0/EXTI1 中断**内实现同抢占优先级软件 4 倍频正交解码（`PB0/PB1`），软件配置 `ENC_LEFT_INVERT=1` 统一正转计数极性，停转 200 ms 内零毛刺冻结。
+- **真实 `dt` 级联 PI 控制律**：主循环以 **50 ms** 为更新门槛，按 `Encoder_Ms()` 实测时间间隔 $\Delta t$ 计算真实轮速（$\Delta t > 400\text{ ms}$ 保护置零），取代写死周期导致的 14% 测速系统偏差；采用「前馈 + 平均速度 PI + 左右差速同步 PI」级联结构解决双轮独立 PI 互搏问题：
+
+$$
+v_{\text{avg}} = \frac{v_L + v_R}{2}, \qquad u_{\text{base}} = k_{\text{ff}} \cdot v_{\text{ref}} + \text{PI}_{\text{avg}}(v_{\text{ref}} - v_{\text{avg}})
+$$
+
+$$
+u_{\text{trim}} = \text{clamp}\!\Big(\text{PI}_{\text{diff}}\big((v_L - v_R) - (v_{L,\text{ref}} - v_{R,\text{ref}})\big),\; \pm u_{\text{lim}}\Big), \qquad \text{PWM}_L = u_{\text{base}} - u_{\text{trim}},\quad \text{PWM}_R = u_{\text{base}} + u_{\text{trim}}
+$$
+
+- **多源控制权与失联安全边界**：
+  - 串口来源（`s_src == 1`）下至少一轮目标非零且 `now - s_rd_last > 600 ms` 时自动清零轮速目标；`$C/$P/$M/$B` 与 Wi-Fi 帧均刷新 `s_rd_last`。
+  - 主循环先处理 Wi-Fi 帧（`s_src = 2`）再处理 USART1 行（`s_src = 1` 并重置 PI 基准）；Wi-Fi 模式下断链固件保留上一目标，现场仍需以人工接管/断电作为最终安全兜底。
+  - K210 模式源码（[`avoid.c`](firmware/stm32/User/Modules/avoid.c)）内建 **1500 ms** 数据超时停车、手动指令后 **2000 ms** 视觉静默期与中区中/近障碍禁行，当前 `REMOTE_DRIVE=1` 下未启用。
+
+<details>
+<summary>展开 STM32 固件 20+ 驱动与业务模块清单（<code>firmware/stm32/User/</code>）</summary>
+
+| 源码文件 | 核心职责 |
+| :--- | :--- |
+| [`main.c`](firmware/stm32/User/main.c) / [`Interrupt.c`](firmware/stm32/User/Interrupt.c) | 主循环状态调度、50 ms 级联 PI 闭环、`Wifi_Bridge_Task`、多串口与 EXTI 中断分发 |
+| [`Encoder.c`](firmware/stm32/User/Modules/Encoder.c) / [`Motor.c`](firmware/stm32/User/Modules/Motor.c) / [`Timer.c`](firmware/stm32/User/Modules/Timer.c) | TIM3/EXTI 双路 4 倍频测速、18 kHz TIM5 PWM 输出、方向控制与无毛刺占空比更新 |
+| [`Sensor.c`](firmware/stm32/User/Modules/Sensor.c) / [`Sonar.c`](firmware/stm32/User/Modules/Sonar.c) / [`Ultrasonic.c`](firmware/stm32/User/Modules/Ultrasonic.c) | ADC1 热敏/光敏/MQ-2 采样滤波、TIM4 超声波回波测距 |
+| [`usart1.c`](firmware/stm32/User/Modules/usart1.c) / [`usart2.c`](firmware/stm32/User/Modules/usart2.c) / [`SysTick.c`](firmware/stm32/User/Modules/SysTick.c) | 115200/9600 串口收发缓冲、格式化遥测输出、1 ms 系统滴答计时 |
+| [`avoid.c`](firmware/stm32/User/Modules/avoid.c) / [`k210_alert.c`](firmware/stm32/User/Modules/k210_alert.c) / [`Buzzer.c`](firmware/stm32/User/Modules/Buzzer.c) | K210 避障协议解析、超时保护、安全层状态机与蜂鸣器提示 |
+| [`Config.c`](firmware/stm32/User/Modules/Config.c) / [`Init.c`](firmware/stm32/User/Modules/Init.c) / [`i2c_eeprom.c`](firmware/stm32/User/Modules/i2c_eeprom.c) / [`12864.c`](firmware/stm32/User/Modules/12864.c) / [`Dht11.c`](firmware/stm32/User/Modules/Dht11.c) | 板级引脚初始化、外设参数持久化、12864 屏与扩展传感驱动支持 |
+
+</details>
+
+### ② 履带差速运动学建模、里程计标定与无车自测
+
+- **消除 100× 单位错与 2× 重复积分**：排查定位 STM32 遥测 `VL/VR` 单位已是 `counts/s`（早期脚本再乘 100 造成百倍虚高），且 ROS 里程计节点 20 Hz 轮询 10 Hz 遥测会把同一帧积两遍；[`wheel_odom.py`](pi/wheel_odom.py) 改为**按 `/data` 的 `ts` 时间戳严格去重积分**：
+
+$$
+\Delta s = \frac{v_L + v_R}{2 \cdot \text{CPM}} \cdot \Delta t, \qquad \Delta \theta = \frac{v_R - v_L}{\text{CPM} \cdot W_{\text{eff}}} \cdot \Delta t
+$$
+
+$$
+x_{k+1} = x_k + \Delta s \cos\!\left(\theta_k + \frac{\Delta \theta}{2}\right), \qquad y_{k+1} = y_k + \Delta s \sin\!\left(\theta_k + \frac{\Delta \theta}{2}\right), \qquad \theta_{k+1} = \theta_k + \Delta \theta
+$$
+
+- **履带有效轨距建模**：履带原地转向存在显著接地滑移与刮擦，直接使用机械几何轮距 `0.185 m` 会导致航向角严重低估。通过原地整圈标定反推出**有效轨距 $W_{\text{eff}} = 0.245\text{ m}$**（较几何值大 32%），直线 66.5 cm / 203 cm 两段卷尺互证定出 **$\text{CPM} = 8860\text{ counts/m}$**（与理论值 $1804 / 0.204 = 8843$ 仅差 0.19%）。
+- **五步图形化标定面板与合成单元测试**：[`calib_server.py`](pi/nav/calib_server.py)（`:8005`）提供「链路自检 → 原地转圈求轨距 → 推车/自动直行求 CPM → 写入 `odom_env.sh` → `/odom` 实测验证」闭环流程；配套 [`selftest_calib.py`](pi/nav/selftest_calib.py) 与 [`fake_data.py`](pi/nav/fake_data.py) 可在无实车主机端注入合成帧验证去重积分逻辑（理论误差 **0.00%**）。
+
+### ③ Docker ROS 2 Jazzy 二维建图、纯定位与短程闭环
+
+| 配置维度 | 建图模式（[`stack_inner.sh`](pi/stack_inner.sh)） | 纯定位模式（[`localize.sh`](pi/nav/localize.sh)） | 工程调优依据 |
+| :--- | :--- | :--- | :--- |
+| **容器运行时** | `ros:jazzy-ros-base` (`--network host`) | 同镜像，加载冻结 `.pbstream` | Pi 5 Debian 13 无原生 ROS 1/2 源，容器化隔离依赖 |
+| **地图分辨率** | 探索 `0.03 m/px` / 模拟巷道 **`0.02 m/px`** | 读取冻结地图（`tunnel_1131`） | LD14P 3 m 处点距约 4 cm，0.02–0.03 m 兼顾细节与无空洞 |
+| **最大匹配量程** | **`max_range = 3.0 m`** | **`max_range = 3.0 m`** | `6.0 m` 在长直平行墙 + 玻璃反射下发散飞出千米，收紧至 3 m 收敛 |
+| **状态加载参数** | 新建轨迹实时建图 | **`-load_frozen_state false`** | `true` + `/start_trajectory` 会触发 `Topics already used` 冲突 |
+| **节点容错与位姿** | 栅格节点挂掉自动重启看守环 | [`pose_log.py`](pi/nav/pose_log.py) 10 Hz 拼 `map→base_link` | 防止 4 GB 内存下 OOM 或栅格进程退出导致前端地图空白 |
+| **运动控制策略** | 人工遥控慢速推扫建图 | [`lap4.py`](pi/nav/lap4.py) **点停 + 原地转正 + 分段直行** | 履带连续差速转向权限仅 ≈0.5°/s，必须拆分为原地对准再直行 |
+
+### ④ 双摄视觉裂缝取证、传感器级变焦与报告自动化
+
+- **异步双摄取证链路**：顶板 IMX219（`:8001`）与侧壁 USB 相机（`:8013`）独立推流预览；停车触发取证后由 `:8003` 拉取顶板全幅 `/snap_full`（`3280×2464`）与侧壁帧，完成分割、最大宽度估计（基于距离变换 `2 × max(distanceTransform)`）、画框标注并写入 SQLite。
+- **IMX219 传感器级数字变焦（`ScalerCrop`）**：直接裁切 CMOS 感光区而非软件插值放大，兼顾远距细缝清晰度与预览带宽：
+
+| 变焦倍数 | 水平视场角（HFOV） | 1.0 m 处空间分辨率 | 0.5 m 处空间分辨率 | 适用场景 |
+| :---: | :---: | :---: | :---: | :--- |
+| **1×** | ~62° | `0.94 mm/px` | `0.47 mm/px` | 顶板大范围巡视与全局定位 |
+| **2×** | ~33° | `0.47 mm/px` | `0.23 mm/px` | 常规巷道顶板裂缝巡检（默认推荐） |
+| **3×** | ~22° | `0.31 mm/px` | `0.16 mm/px` | 局部细微裂隙近距核查 |
+| **4×** | ~17° | `0.23 mm/px` | `0.12 mm/px` | 亚毫米级精细裂缝取证 |
+
+- **双路径检测与结构场景误报守卫**：
+  - **深度学习路径**：自研轻量 **TinyU-Net**（0.49 M 参数 / 1.95 MB ONNX，320×240 灰度输入），Pi 5 CPU 单图推理 **95 ms**（合成数据测试 Dice **0.898**）；对比验证显示原生分块推理对 2.2 px 细缝检出 **4/4**，显著优于整图缩放（2/4）。
+  - **几何形态学 + 结构守卫路径**：采用 4 方向线状黑帽 + PCA 形状细长度筛选，并针对仰视吊顶灯槽/龙骨引入 **Canny + 霍夫长直线结构场景守卫**，将吊顶误报从 8–11 条/帧压降至 **≤2 条/帧**（结构场景整帧静默）。
+- **批次化巡检报告与 A4 PDF**：[`report_page.py`](pi/report_page.py) 按相邻记录间隔 >10 min 自动切分巡检批次、按 `0.3 m` 里程分档统计独立检查站，支持 HTML 回看、按 `since=<ts>` 仅导出本趟演示记录，以及无头 Chromium 一键渲染 A4 PDF（2–8 s）。
+
+### ⑤ 车载 HDMI Kiosk、音频自愈与离线中文语音
+
+- **1 s 无白屏四页 Kiosk**：内核 cmdline 锁定 `video=HDMI-A-1:1024x600@60` 并禁用撑乱画布的幽灵 `HDMI-2`；[`screen_ctl.py`](pi/nav/screen_ctl.py)（`:8011`）维持常驻宿主页 + iframe 切换（约 1 s，不重启 Chromium、不闪白屏）；[`pi/www/`](pi/www/) 统一采用暖灰暗底 + 琥珀高亮（`#f5bd59`）深色工业仪表风格。
+- **PipeWire HDMI 音频自愈链**：树莓派 RP1 HDMI 音频无法通过 `aplay` 直接出声，统一走 PipeWire `pw-play`，并在 systemd 单元中显式注入 `XDG_RUNTIME_DIR=/run/user/1000`；每次播报前检测音频 sink，缺失时自动执行 `hdmi-audio-fix.sh` 重探 EDID 并拉升至 150% 增益。
+- **离线中文语音（Vosk）与回声抑制**：[`voice_service.py`](pi/voice_service.py)（`:8009`）常驻 Vosk 中文小模型，只发长轮询事件与安全急停，不直接接管运动规划；通过 `pw-dump -m` 实时监听 PipeWire 输出流，在车端播报与 ack 确认语播放期间自动静音并在结束后冷却 `0.6 s`，彻底避免自说自听误触发。
+
+| 指令名 | 匹配关键词（含同音词容错） | 播报确认语（不含触发词） | 联动动作 |
+| :--- | :--- | :--- | :--- |
+| `start` | 开始巡检 / 开始检查 / 出发 / 启动 / 出罚 | 「巡检已就绪」 | 写入事件流通知流程页/巡检脚本 |
+| `stop` | 紧急停止 / 急停 / 停下 / 停车 / 停 | 「已刹车」 | **直连 `:8002/cmd?l=0&r=0` 立即停轮** |
+| `shot` | 拍照 / 拍张照 / 拍一张 / 照一张 / 牌照 | 「好，拍到了」 | 触发双摄抓拍与缺陷入库 |
+| `cont` | 继续巡检 / 继续 / 接着走 / 往下走 | 「好，前行」 | 继续下一阶段巡检流程 |
+| `return` | 返回 / 返航 / 回去 / 回来 / 调头 / 掉头 | 「好，回程」 | 切换返航与报告收尾流程 |
+
+---
+
+## 05 · 核心性能指标与六类 84 项测评证据
+
+2026-12-04 证据快照。下表汇总六大类 **84 项**测评记录中的关键指标、标定口径与实测边界，全部原始数据、分项说明与零依赖 Python 复核脚本均已归档在 [指标证据归档](docs/evidence/metrics/README.md) · [CSV 总表](docs/evidence/metrics/指标数据总表.csv) · [Excel 总表](docs/evidence/metrics/指标数据总表.xlsx) · [复核脚本](docs/evidence/metrics/原始数据/复核.py)。
 
 | 测评模块与测试条件 | 设定 / 参照基准 | 已实测与推算结果 | 口径说明与验证边界 |
 | :--- | :--- | :--- | :--- |
@@ -152,14 +429,14 @@ defects(id, ts, mileage_m, width_mm, conf, pixels, dist_mm, raw, annot, note, ac
 | [06 · 自动报告与取证](docs/evidence/metrics/06-报告.md)<br>两站双机位实测 | 4 条记录 / 2 批次；0.3 m 站点分档 / 10 min 切批 | **4/4** 具备原图与标注图；A4 PDF 样例 **1 页 / 2.5 MB**，生成 **2–8 s** | `duration_s` 为批次首末记录时间差，单次处理耗时未入库；现场报告服务 `COUNTS_PER_M` 需用 `8003/health` 确认是否已注入 8860 |
 
 <p align="center">
-  <img src="docs/img/metrics.svg" width="460" alt="短距离直线里程复核：卷尺 2.03 米，里程计 2.047 米，误差约 0.8%">
+  <img src="docs/img/metrics.svg" width="480" alt="短距离直线里程复核：卷尺 2.03 米，里程计 2.047 米，误差约 0.8%">
 </p>
 
 > **部署参数核查提示**：ROS 容器通过 `/ws/odom_env.sh` 加载标定值 `8860 counts/m`，而 [`defect_service.py`](pi/defect_service.py) 缺省回退为 `5000 counts/m`（未注入环境变量时报告里程将放大约 1.77 倍）。现场复核方式见 [指标证据归档 · 现场部署参数待确认](docs/evidence/metrics/README.md#现场部署参数待确认)。
 
 ---
 
-## 05 · 建图成果与车载交互实拍
+## 06 · 建图成果与车载交互实拍
 
 ### 二维激光建图与实时点云渲染
 
@@ -169,7 +446,7 @@ defects(id, ts, mileage_m, width_mm, conf, pixels, dist_mm, raw, annot, note, ac
 | 自研 Canvas 渲染：静止点蓝 / 移动点红 / 障碍栅格琥珀，支持一键重建地图 | P1 阶段 Cartographer 室内大范围探索栅格存档（415 × 384 px） |
 
 <p align="center">
-  <a href="docs/img/tunnel_1131-annotated.webp"><img src="docs/img/tunnel_1131-annotated.webp" width="560" alt="模拟巷道冻结栅格地图与巡检路线标注"></a><br>
+  <a href="docs/img/tunnel_1131-annotated.webp"><img src="docs/img/tunnel_1131-annotated.webp" width="580" alt="模拟巷道冻结栅格地图与巡检路线标注"></a><br>
   <sub>模拟巷道冻结栅格地图（<code>tunnel_1131.pgm</code>，7.38 × 4.56 m @ 2 cm/px，巷道壁中心距实测 0.61 m）。红线为巡检中心路线示意，两条黄线标示模拟巷道两侧壁；保留原始朝向。</sub>
 </p>
 
@@ -178,7 +455,7 @@ defects(id, ts, mileage_m, width_mm, conf, pixels, dist_mm, raw, annot, note, ac
 现场演示约 5 分钟：起点自检 → 遥控进入巷道 → 两处检查点停车并按键触发顶板/侧壁拍照与播报 → 返回起点结束并导出本次报告（操作卡见 [手动巡检演示操作卡](docs/手动巡检-演示操作卡.md)）。
 
 <p align="center">
-  <a href="docs/img/screen-flow.png"><img src="docs/img/screen-flow.png" width="660" alt="车载六步手动巡检流程引导页"></a><br>
+  <a href="docs/img/screen-flow.png"><img src="docs/img/screen-flow.png" width="680" alt="车载六步手动巡检流程引导页"></a><br>
   <sub>六步手动巡检流程引导页（<code>:8010</code>）：大按钮防误触 + 3 s 冷却锁 + 急停按钮，语音统一经车端 HDMI PipeWire 输出</sub>
 </p>
 
@@ -192,7 +469,7 @@ defects(id, ts, mileage_m, width_mm, conf, pixels, dist_mm, raw, annot, note, ac
 
 ---
 
-## 06 · 项目完成度与验证矩阵
+## 07 · 项目完成度与验证矩阵
 
 🟢 **已完成**（有实现、实物与对应验证记录） · 🟡 **实验验证**（有局部实测，完整链路待验收） · 🔵 **已实现待验证**（有源码/硬件接线，缺实机联调证据） · ⚪ **计划中**
 
@@ -200,7 +477,7 @@ defects(id, ts, mileage_m, width_mm, conf, pixels, dist_mm, raw, annot, note, ac
 | :--- | :--- | :--- | :--- |
 | **底盘遥控、双轮闭环与遥测** | 18 kHz PWM、异构 4 倍频编码器、50 ms PI 速度环、USART1/USART3 双串口与 600 ms 串口超时 | 🟢 已完成（样机遥控与直线工况；Wi-Fi 失联停车未实现） | [主控固件](firmware/stm32/User/main.c) · [电控实现](docs/电控实现.md) |
 | **人工巡检、双摄取证与车载 Web** | 六步流程页、双摄到点抓拍、四页暗色 Kiosk、PipeWire HDMI 语音播报与 sink 自愈 | 🟢 已完成（模拟巷道演示范围） | [流程代码](pi/nav/manual_flow.py) · [车屏控制](pi/nav/screen_ctl.py) · [操作卡](docs/手动巡检-演示操作卡.md) |
-| **SQLite 记录与 HTML/PDF 报告** | 10 字段缺陷库、图墙管理、批次/站点去重汇总与无头 Chromium A4 PDF 导出 | 🟢 已完成（现场实测 4 条 / 2 批，1 页 2.5 MB） | [缺陷服务](pi/defect_service.py) · [报告模块](pi/report_page.py) |
+| **SQLite 记录与 HTML/PDF 报告** | 11 字段缺陷库、图墙管理、批次/站点去重汇总与无头 Chromium A4 PDF 导出 | 🟢 已完成（现场实测 4 条 / 2 批，1 页 2.5 MB） | [缺陷服务](pi/defect_service.py) · [报告模块](pi/report_page.py) |
 | **履带里程计与图形化标定** | 时间戳去重积分、有效轨距 `0.245 m`、Web 五步标定面板与合成遥测单元测试 | 🟢 已完成（2 m 短距直线复核误差 0.8%） | [里程计](pi/wheel_odom.py) · [标定面板](pi/nav/calib_server.py) · [标定卡](docs/里程计标定操作卡.md) |
 | **离线中文语音关键词交互** | Vosk 中文小模型、长轮询事件流、PipeWire 播报回声抑制与急停触发 | 🟡 实验验证（95 条离线合成语料 94/95，待补真麦实测） | [语音服务](pi/voice_service.py) |
 | **裂缝分割、宽度估计与误报守卫** | TinyU-Net ONNX 95 ms 推理、分块/形态学对比与吊顶结构守卫 | 🟡 实验验证（样图与巷道抓拍，尺度标定与真值集待补） | [视觉指标](docs/evidence/metrics/05-视觉.md) · [演示计划](docs/巷道巡检-演示计划.md) |
@@ -210,7 +487,7 @@ defects(id, ts, mileage_m, width_mm, conf, pixels, dist_mm, raw, annot, note, ac
 
 ---
 
-## 07 · 快速验证、部署与目录索引
+## 08 · 快速验证、部署运维手册与仓库全景目录
 
 ### 零硬件本地可复现验证
 
@@ -224,27 +501,67 @@ python3 pi/nav/selftest_calib.py
 python3 docs/evidence/metrics/原始数据/复核.py
 ```
 
-### 现场部署与核心依赖边界
+### 树莓派 5 部署与现场运维常用命令
 
-- **树莓派 5 端**：宿主机部署 `pi/` 下各 Python 服务及 `pi/systemd/*.service` 单元；ROS 2 Jazzy 容器内执行 `pi/stack_inner.sh`（建图）或 `pi/nav/localize.sh`（纯定位）。部署前务必确认 5V/5A 独立供电、`XDG_RUNTIME_DIR=/run/user/1000` 环境变量以及 `COUNTS_PER_M=8860` 注入。
+```bash
+# 1. 启动/检查核心微服务与音频自愈单元
+sudo systemctl enable --now calib-web mjpeg-relay kiosk-ctl manual-flow hdmi-audio-fix
+sudo systemctl status sensor-reader cam-stream defect-service voice-service lidar-stack
+
+# 2. 现场链路一键健康巡检（供电欠压、串口遥测、相机帧龄、缺陷服务、HDMI 音频）
+vcgencmd get_throttled                               # 期望 0x0（非 0 说明 5V/5A 欠压）
+curl -s http://127.0.0.1:8002/data                   # 检查 10 Hz 遥测与 age_ms
+curl -s http://127.0.0.1:8001/stats.json             # 检查顶板相机帧率与掉帧 age
+curl -s http://127.0.0.1:8003/health                 # 确认 COUNTS_PER_M=8860 与数据库状态
+XDG_RUNTIME_DIR=/run/user/1000 wpctl status | sed -n '/Sinks:/,+3p'
+
+# 3. 里程计标定、建图导出与纯定位闭环实验
+python3 ~/nav/calib_server.py                        # 打开 http://<pi>:8005 五步标定
+python3 ~/ros2_ws/map_to_pgm.py /maps/tunnel_1131 25 # 导出 Cartographer /map -> PGM+JSON
+bash ~/ros2_ws/localize.sh /maps/tunnel_1131.pbstream
+python3 ~/lap4.py lane 2.45                          # 短距离点停转正坐标闭环测试
+```
+
+### 仓库全景目录树
+
+```text
+xunjianending/
+├── README.md                              # 项目总览与全栈工程文档
+├── 开发者说明-代码目录.md                    # 开发者速查与现场硬事实清单
+├── firmware/
+│   ├── stm32/User/                        # STM32F103 裸机 C 固件（45 文件 / 6,878 行）
+│   │   ├── main.c · Interrupt.c           #   主循环、50ms 级联 PI、Wi-Fi 桥接与中断路由
+│   │   └── Modules/                       #   Encoder/Motor/Timer/Sensor/Sonar/avoid/usart1/SysTick 等
+│   └── k210/                              # CanMV K210 边缘视觉与串口 JSON 实验（6 文件 / 712 行）
+├── pi/                                    # 树莓派 5 边缘微服务集群（36 文件 / 7,010 行）
+│   ├── sensor_reader.py                   #   :8002 STM32 双向串口桥 + HTTP/1.1 Keep-Alive
+│   ├── cam_stream.py                      #   :8001 IMX219 CSI 流 + 数字变焦 + 全幅抓拍 + 看门狗
+│   ├── defect_service.py · report_page.py #   :8003 双摄取证 + 裂缝检测 + SQLite + A4 PDF + 播报
+│   ├── voice_service.py                   #   :8009 Vosk 离线中文语音 + PipeWire 回声抑制
+│   ├── wheel_odom.py · stack_inner.sh     #   ROS 2 轮速里程计（去重积分）与建图容器启动脚本
+│   ├── nav/                               #   标定/定位/闭环/交互工具链（16 文件 / 3,322 行）
+│   │   ├── calib.py · calib_server.py     #     CLI 与 :8005 五步图形化里程计标定面板
+│   │   ├── selftest_calib.py · fake_data.py #   无实车合成遥测单元测试
+│   │   ├── localize.sh · pose_log.py      #     Cartographer 纯定位启动与 10 Hz 位姿记录
+│   │   ├── lap4.py · mapwatch.py          #     点停转正短程闭环与地图漂移监控
+│   │   ├── map_to_pgm.py · scan_dump.py   #     栅格导出与原始激光扫描核对
+│   │   ├── manual_flow.py · screen_ctl.py #     :8010 六步巡检引导页与 :8011 Kiosk 宿主页
+│   │   └── mjpeg_relay.py · selfcheck.py  #     :8013 FFmpeg 30fps 直通与 :8014 自愈守护
+│   ├── www/                               #   车载 1024x600 暗色四页前端（sensors/cams/defects/map）
+│   └── systemd/                           #   6 套生产环境 systemd 单元与排障手册
+├── assets/                                # 架构图/指标图生成脚本（make_arch/make_figs/make_metrics）
+└── docs/
+    ├── architecture/system-overview.svg   # 总体系统架构矢量图
+    ├── evidence/metrics/                  # 6 大类 84 项实测指标（CSV/XLSX/分项报告/原始数据/复核.py）
+    ├── img/                               # 样机实拍、三图建图、五页车载界面、海报与角色设定
+    └── *.md                               # 电控/硬件/建图/导航/操作卡/演示计划与 ADR 决策记录
+```
+
 - **未随公开仓库分发的外部依赖**：STM32F10x 标准外设库与 Keil/CubeMX 工程文件、第三方 `crack_detect` 权重文件、板级 Cartographer Lua 配置、大体积图像训练集与现场网络凭据。完整部署步骤见 [开发者说明](开发者说明-代码目录.md) · [systemd 部署说明](pi/systemd/README.md) · [硬件与网络说明](docs/硬件与网络.md)。
-
-### 仓库目录结构
-
-| 路径 | 文件构成与主要内容 |
-| :--- | :--- |
-| [`firmware/stm32/User/`](firmware/stm32/User/) | STM32 主循环、中断及 20+ 驱动模块（电机 PWM、编码器、PID、ADC 传感器、超声波、蜂鸣器、串口、EEPROM、12864、K210 避障） |
-| [`firmware/k210/`](firmware/k210/) | CanMV K210 视觉与串口通信实验脚本（`cam_view.py`、`check_model.py`、`k210_ai_json.py`、`pi_ai_recv.py` 等） |
-| [`pi/`](pi/) | 树莓派核心常驻服务：`sensor_reader.py`、`cam_stream.py`、`defect_service.py`、`report_page.py`、`voice_service.py`、`wheel_odom.py`、`stack_inner.sh` |
-| [`pi/nav/`](pi/nav/) | 导航标定与交互工具链：`calib.py`、`calib_server.py`、`selftest_calib.py`、`localize.sh`、`pose_log.py`、`lap4.py`、`map_to_pgm.py`、`scan_dump.py`、`mapwatch.py`、`manual_flow.py`、`screen_ctl.py`、`mjpeg_relay.py`、`selfcheck.py` |
-| [`pi/www/`](pi/www/) | 车载 1024×600 暗色主题四页前端（`sensors.html`、`cams.html`、`defects.html`、`map.html`）与构建脚本 |
-| [`pi/systemd/`](pi/systemd/) | 6 个生产环境 systemd 单元副本与排序环/音频/黑屏排障说明 |
-| [`docs/evidence/metrics/`](docs/evidence/metrics/) | 六类 84 项指标总表（CSV / XLSX）、6 份分项测评说明、6 份原始数据与 `复核.py` |
-| [`docs/`](docs/) · [`assets/`](assets/) | 架构图（SVG）、操作卡、电控/建图/导航/硬件技术文档、现场实拍图、海报、角色设定及矢量图生成脚本 |
 
 ---
 
-## 08 · 工程踩坑复盘与后续规划
+## 09 · 工程踩坑复盘、关键架构决策与后续规划
 
 ### 典型现场故障与工程修复复盘
 
@@ -257,6 +574,21 @@ python3 docs/evidence/metrics/原始数据/复核.py
 | **开机黑屏 / 多个服务静默不启动** | `After=graphical.target` 与 `WantedBy=multi-user.target` 形成 systemd 排序环，且幽灵 `HDMI-2` 撑乱分辨率 | 拆环改为 `After=multi-user.target` / `lightdm`、内核 cmdline 锁 `1024x600@60` 并关闭 `HDMI-2` |
 | **HDMI 播报无声 / 雷达 USB 重枚举** | RP1 ALSA `aplay` 不认 IEC958、systemd 缺 `XDG_RUNTIME_DIR`；5V 欠压致 CH9102 反复重枚举 | 播报改走 PipeWire `pw-play` + 自动 `hdmi-audio-fix.sh` 自愈；udev 按序列号锁定雷达并要求 5V/5A 独立供电 |
 
+### 关键架构决策（ADR）摘要
+
+完整工程权衡记录见 [决策记录（ADR）](docs/决策记录.md)，以下摘录影响系统架构最深的 8 项关键决策：
+
+| 决策主题 | 最终选型 | 放弃方案与工程权衡原因 |
+| :--- | :--- | :--- |
+| **三路串口分工** | `USART1`=Pi / `USART3`=Wi-Fi / `UART4`=K210 | 板载 CH340 空闲持续拉高会与外部 TX 抢线；舵机占 PA2/PA3；拆分三口实现零冲突并发 |
+| **系统节拍周期** | `SysTick` 1 ms | 72 MHz 下 1 µs 中断仅有 72 时钟预算极易过载；1 ms 兼顾 CPU 余量与毫秒级超时语义 |
+| **安全与语义解耦** | 本地 STM32 管安全、边缘视觉只出语义 | 视觉与网络链路存在延迟/掉线风险，安全停车必须留在本地 MCU 毫秒级闭环内 |
+| **双轮速度环结构** | 真实 `dt` + 级联（`base + trim`） | 写死 50 ms 周期产生 14% 偏差；两轮独立 PI 会互相打架导致倒车差速高达 700 counts/s |
+| **遥测 HTTP 协议** | HTTP/1.1 Keep-Alive + 30 min 时间窗 | HTTP/1.0 每 200 ms 建短连接导致 1,300+ `TIME_WAIT` 拖垮 Pi；按时间裁剪保证内存恒定 |
+| **车载雷达前端** | 自写 Canvas 2D 直连 rosbridge | 第三方前端 `parseCloud()` 静默吞异常致永远 0 点；自研页直绘 `/scan` 更锐且可控 |
+| **Kiosk 浏览器选型** | 回退 Chromium + 宿主页 iframe 切页 | WebKitGTK (`surf`) 虽省 270 MB 内存但在 X11 Kiosk 下收不到键鼠事件，可用性优先 |
+| **云台架构止损** | 拆除故障云台、保留顶板+侧壁固定双摄 | 俯仰舵机硬件损坏无响应，拆除释放 GPIO12/13 并移出 `pwm-pio` overlay，保障演示稳定 |
+
 ### 已知局限与后续规划
 
 - **已知代码与实验局限**：
@@ -267,12 +599,12 @@ python3 docs/evidence/metrics/原始数据/复核.py
 | 阶段 | 拟推进工作与验收方式 |
 | :--- | :--- |
 | **短期** | 统一底盘、ROS 里程与报告服务的 `COUNTS_PER_M=8860` 部署配置；修复 `lap4.py` 位姿时效校验与 `spd` 分支；补测串口延迟/丢包、双机位尺度标定与 5V/5A 满载供电稳定性（`throttled=0x0`）。 |
-| **中期** | 引入带时间戳新鲜度校验的 TF 位姿闭环，完成 5–10 m 重复往返定位误差评测，闭环稳定后接入自动到点双摄取证。 |
-| **长期** | 探索轮速 + IMU + 2D LiDAR 融合以抑制长直巷道退化与车身俯仰，在纯二维基线上定量对比动态误差与边缘计算资源占用。 |
+| **中期** | 引入带时间戳新鲜度校验的 TF 位姿闭环，完成 5–10 m 重复往返定位误差评测，闭环稳定后接入自动到点双摄取证与语音联动。 |
+| **长期** | 探索轮速 + IMU + 2D LiDAR 多源融合以抑制长直巷道退化与车身俯仰，在纯二维基线上定量对比动态误差与边缘计算资源占用。 |
 
 ---
 
-## 09 · 项目海报、角色设定与归档
+## 10 · 项目海报、角色设定与文档归档
 
 <p align="center">
   <a href="docs/img/project-poster-preview.jpg"><img src="docs/img/project-poster-preview.jpg" width="760" alt="项目展示海报预览"></a><br>
@@ -291,10 +623,10 @@ python3 docs/evidence/metrics/原始数据/复核.py
 </details>
 
 <details>
-<summary>展开其他归档图纸与技术文档索引</summary>
+<summary>展开其他归档图纸与全套技术文档索引</summary>
 
 - **图纸与历史记录**：[系统分层架构图（已修正排版）](docs/img/arch.svg) · [另一轮巷道建图](docs/img/map-demo2.png) · [双摄调试预览](docs/img/screen-cams.png) · [历史缺陷图墙](docs/img/screen-defects.png)
-- **项目设计文档**：[开发者说明](开发者说明-代码目录.md) · [巡检车电控实现](docs/电控实现.md) · [硬件与网络说明](docs/硬件与网络.md) · [手动巡检演示操作卡](docs/手动巡检-演示操作卡.md) · [里程计标定操作卡](docs/里程计标定操作卡.md) · [巷道建图场景与计划](docs/巷道建图-场景与计划.md) · [自主导航实施计划](docs/自主导航-点哪跑哪-实施计划.md) · [巷道巡检演示计划](docs/巷道巡检-演示计划.md) · [决策记录](docs/决策记录.md)
+- **项目设计文档**：[开发者说明](开发者说明-代码目录.md) · [巡检车电控实现](docs/电控实现.md) · [硬件与网络说明](docs/硬件与网络.md) · [手动巡检演示操作卡](docs/手动巡检-演示操作卡.md) · [里程计标定操作卡](docs/里程计标定操作卡.md) · [巷道建图场景与计划](docs/巷道建图-场景与计划.md) · [自主导航实施计划](docs/自主导航-点哪跑哪-实施计划.md) · [巷道巡检演示计划](docs/巷道巡检-演示计划.md) · [决策记录（ADR）](docs/决策记录.md)
 
 </details>
 
