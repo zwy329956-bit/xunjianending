@@ -90,8 +90,8 @@
 ### 六步巡检端到端交互时序
 
 <p align="center">
-  <a href="docs/img/diag2-inspection-sequence.png"><img src="docs/img/diag2-inspection-sequence.png" width="880" alt="六步巡检端到端业务交互时序"></a><br>
-  <sub>六步巡检端到端业务交互时序（2× Retina 渲染源码：<a href="assets/render_html_diagrams.py"><code>render_html_diagrams.py</code></a>）</sub>
+  <a href="docs/img/diag2-inspection-sequence.png"><img src="docs/img/diag2-inspection-sequence.gif" width="880" alt="六步巡检端到端业务交互时序动态演示"></a><br>
+  <sub>六步巡检端到端业务交互时序动态演示（18 帧循环，含实时泳道高亮与底部时间轴；<a href="docs/img/diag2-inspection-sequence.png">点击查看 2× 高清静态版</a> · 渲染源码：<a href="assets/render_seq_gif.py"><code>render_seq_gif.py</code></a>）</sub>
 </p>
 
 ### ROS 2 TF 坐标系树与模式分工
