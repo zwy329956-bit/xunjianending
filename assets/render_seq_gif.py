@@ -21,10 +21,10 @@ STAGES = [
     {
         "idx": 1,
         "tag": "STAGE 01 / 04",
-        "title": "启程自检与车载语音播报",
+        "title": "启程自检 · 车载语音播报",
         "cmd": "POST /speak  →  PipeWire pw-play (150% 增益)",
-        "desc": "操作员在车载屏点击「开始巡检」，流程服务触发 3 s 防连点锁；播报前自动检测 HDMI 音频 sink，缺失即调用 hdmi-audio-fix.sh 自愈。",
-        "metric": "防误触 3 s 冷却 · 音频掉声自动恢复",
+        "desc": "点击「开始巡检」后触发 <b>3 s 防连点锁</b>；播报前自动检测 HDMI 音频 sink，缺失即调 <b>hdmi-audio-fix.sh</b> 自愈。",
+        "metric": "3 s 防误触 · 掉声自愈",
         "active_nodes": [0, 1, 4],
         "edges": [(0, 1), (1, 4)],
         "color": "#D97757",
@@ -34,10 +34,10 @@ STAGES = [
     {
         "idx": 2,
         "tag": "STAGE 02 / 04",
-        "title": "遥控入巷与 STM32 50 ms 级联闭环",
-        "cmd": "USART1 115200  ·  $C,1500,1500  ↔  10 Hz #TH=...,VL,VR",
-        "desc": "手机或车端下发速度指令，STM32 以 18 kHz 无啸叫 PWM + 真实 dt 级联 PI 驱动双履带；串口超 600 ms 未收指令自动清零轮速兜底。",
-        "metric": "1500 档稳态误差 0.15% · 全速域 ≤3%",
+        "title": "遥控入巷 · STM32 50 ms 级联闭环",
+        "cmd": "USART1 115200  ·  $C,1500,1500  ↔  10 Hz #TH/VL/VR",
+        "desc": "底层以 <b>18 kHz 无啸叫 PWM</b> + 真实 dt 级联 PI 驱动双履带；串口超 <b>600 ms</b> 失联自动清零轮速兜底。",
+        "metric": "稳态误差 0.15% · 全速 ≤3%",
         "active_nodes": [0, 2],
         "edges": [(0, 2)],
         "color": "#2563EB",
@@ -47,10 +47,10 @@ STAGES = [
     {
         "idx": 3,
         "tag": "STAGE 03 / 04",
-        "title": "到点停车 · 双摄全幅抓拍与裂缝识别",
-        "cmd": "GET /capture?cam=top|side  →  TinyU-Net ONNX + SQLite",
-        "desc": "到达检查点后依次触发顶板 IMX219（3280×2464）与侧壁 USB 抓拍，执行裂缝分割、宽度估计与吊顶结构误报守卫，原图与标注图同步入库。",
-        "metric": "纯推理 95 ms · 吊顶误报 8–11 → ≤2 条/帧",
+        "title": "到点停车 · 双摄全幅裂缝取证",
+        "cmd": "GET /capture?cam=top|side  →  TinyU-Net + SQLite",
+        "desc": "顶板 IMX219（<b>3280×2464</b>）与侧壁 USB 异步抓拍，<b>95 ms</b> 推理分割 + 吊顶结构守卫（误报 <b>8–11 → ≤2 条/帧</b>）并入库。",
+        "metric": "推理 95 ms · 误报 ≤2 条/帧",
         "active_nodes": [1, 3],
         "edges": [(1, 3)],
         "color": "#0F766E",
@@ -60,10 +60,10 @@ STAGES = [
     {
         "idx": 4,
         "tag": "STAGE 04 / 04",
-        "title": "返航收尾 · 播报结论与一键导出 A4 PDF",
-        "cmd": "GET /report.pdf?since=<start_ts>  →  无头 Chromium 渲染",
-        "desc": "巡检返回起点后按本次起始时间戳过滤记录，自动按 0.3 m 里程分档统计检查站，播报汇总结论并一键导出可打印 A4 PDF 巡检报告。",
-        "metric": "2–8 s 生成 A4 PDF · 4/4 双图完整归档",
+        "title": "返航收尾 · 一键导出 A4 PDF 报告",
+        "cmd": "GET /report.pdf?since=<start_ts>  →  无头 Chromium",
+        "desc": "按本次起始时间过滤记录、每 <b>0.3 m</b> 里程分档统计检查站，语音播报结论并 <b>2–8 s</b> 导出可打印 A4 PDF。",
+        "metric": "2–8 s 出报告 · 4/4 双图归档",
         "active_nodes": [3, 4, 0],
         "edges": [(3, 4)],
         "color": "#B45309",
@@ -106,23 +106,23 @@ html, body {{
   border-bottom: 1.5px solid #ECEAE4;
 }}
 .head h1 {{
-  font-size: 25px;
+  font-size: 29px;
   font-weight: 700;
   color: #141413;
   letter-spacing: 0.2px;
 }}
 .head p {{
   margin-top: 4px;
-  font-size: 13.5px;
-  color: #6B6A65;
+  font-size: 15px;
+  color: #5E5D59;
 }}
 .stage-badge {{
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 700;
   color: {color};
   background: {soft};
-  border: 1.5px solid {border};
-  padding: 6px 14px;
+  border: 2px solid {border};
+  padding: 7px 16px;
   border-radius: 99px;
 }}
 
@@ -178,7 +178,7 @@ html, body {{
   justify-content: space-between;
 }}
 .node-port {{
-  font-size: 11.5px;
+  font-size: 12.8px;
   font-weight: 700;
   color: #73726C;
 }}
@@ -186,14 +186,14 @@ html, body {{
   color: {color};
 }}
 .node-title {{
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 700;
   color: #141413;
-  margin-top: 6px;
+  margin-top: 4px;
 }}
 .node-sub {{
-  font-size: 12px;
-  color: #6B6A65;
+  font-size: 13.2px;
+  color: #5E5D59;
 }}
 
 svg#flow-svg {{
@@ -223,35 +223,39 @@ svg#flow-svg {{
   gap: 12px;
 }}
 .spot-title {{
-  font-size: 18.5px;
+  font-size: 22px;
   font-weight: 700;
   color: #141413;
 }}
 .spot-metric {{
-  font-size: 12.5px;
+  font-size: 14.5px;
   font-weight: 700;
-  color: {color};
-  background: #FFFFFF;
-  border: 1px solid {border};
-  padding: 4px 12px;
+  color: #FFFFFF;
+  background: {color};
+  border: 1px solid {color};
+  padding: 5px 14px;
   border-radius: 99px;
   white-space: nowrap;
 }}
 .spot-cmd {{
   display: inline-block;
   align-self: flex-start;
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 700;
   color: #141413;
   background: #FFFFFF;
-  border: 1px solid #E2DFD5;
-  padding: 4px 11px;
-  border-radius: 7px;
+  border: 1.5px solid {border};
+  padding: 5px 12px;
+  border-radius: 8px;
 }}
 .spot-desc {{
-  font-size: 14px;
-  color: #3D3C38;
+  font-size: 15.8px;
+  color: #2C2B28;
   line-height: 1.55;
+}}
+.spot-desc b {{
+  color: {color};
+  font-weight: 700;
 }}
 
 /* Clean Editorial Timeline Scrubber */
@@ -290,7 +294,7 @@ svg#flow-svg {{
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   margin-top: 9px;
-  font-size: 12.5px;
+  font-size: 14px;
   color: #8A8881;
 }}
 .ticks span {{ text-align: center; }}
