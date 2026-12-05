@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Render an animated GIF of the Claude Code Warm Charcoal 6-step inspection sequence.
+"""Render a crisp, white-canvas, 4-stage logical workflow animation (GIF + static PNG).
 
-Features:
-  - Step-by-step live trace animation (Steps 1 -> 17 + final complete overview hold)
-  - Active step spotlight + active swimlane highlight + dim upcoming preview
-  - Sleek bottom timeline progress bar inspired by editorial interactive scrollytelling
-  - Optimized palette GIF (~300-600 KB) for instant GitHub README auto-playback
+Design principles:
+  - Pure clean white canvas (#FFFFFF) with subtle warm stone borders (#E5E4DF)
+  - High visual hierarchy: 5 large readable system nodes (not 17 cramped arrows)
+  - Clear 4-stage narrative logic with animated packet dot + dynamic Spotlight Card
+  - Editorial bottom timeline progress bar inspired by clean interactive data stories
 """
 from pathlib import Path
 import subprocess
@@ -17,14 +17,69 @@ OUT = ROOT / "docs/img"
 OUT.mkdir(parents=True, exist_ok=True)
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 
+STAGES = [
+    {
+        "idx": 1,
+        "tag": "STAGE 01 / 04",
+        "title": "启程自检与车载语音播报",
+        "cmd": "POST /speak  →  PipeWire pw-play (150% 增益)",
+        "desc": "操作员在车载屏点击「开始巡检」，流程服务触发 3 s 防连点锁；播报前自动检测 HDMI 音频 sink，缺失即调用 hdmi-audio-fix.sh 自愈。",
+        "metric": "防误触 3 s 冷却 · 音频掉声自动恢复",
+        "active_nodes": [0, 1, 4],
+        "edges": [(0, 1), (1, 4)],
+        "color": "#D97757",
+        "soft": "#FDF3EE",
+        "border": "#EBC4B3",
+    },
+    {
+        "idx": 2,
+        "tag": "STAGE 02 / 04",
+        "title": "遥控入巷与 STM32 50 ms 级联闭环",
+        "cmd": "USART1 115200  ·  $C,1500,1500  ↔  10 Hz #TH=...,VL,VR",
+        "desc": "手机或车端下发速度指令，STM32 以 18 kHz 无啸叫 PWM + 真实 dt 级联 PI 驱动双履带；串口超 600 ms 未收指令自动清零轮速兜底。",
+        "metric": "1500 档稳态误差 0.15% · 全速域 ≤3%",
+        "active_nodes": [0, 2],
+        "edges": [(0, 2)],
+        "color": "#2563EB",
+        "soft": "#EFF6FF",
+        "border": "#BFDBFE",
+    },
+    {
+        "idx": 3,
+        "tag": "STAGE 03 / 04",
+        "title": "到点停车 · 双摄全幅抓拍与裂缝识别",
+        "cmd": "GET /capture?cam=top|side  →  TinyU-Net ONNX + SQLite",
+        "desc": "到达检查点后依次触发顶板 IMX219（3280×2464）与侧壁 USB 抓拍，执行裂缝分割、宽度估计与吊顶结构误报守卫，原图与标注图同步入库。",
+        "metric": "纯推理 95 ms · 吊顶误报 8–11 → ≤2 条/帧",
+        "active_nodes": [1, 3],
+        "edges": [(1, 3)],
+        "color": "#0F766E",
+        "soft": "#F0FDFA",
+        "border": "#99F6E4",
+    },
+    {
+        "idx": 4,
+        "tag": "STAGE 04 / 04",
+        "title": "返航收尾 · 播报结论与一键导出 A4 PDF",
+        "cmd": "GET /report.pdf?since=<start_ts>  →  无头 Chromium 渲染",
+        "desc": "巡检返回起点后按本次起始时间戳过滤记录，自动按 0.3 m 里程分档统计检查站，播报汇总结论并一键导出可打印 A4 PDF 巡检报告。",
+        "metric": "2–8 s 生成 A4 PDF · 4/4 双图完整归档",
+        "active_nodes": [3, 4, 0],
+        "edges": [(3, 4)],
+        "color": "#B45309",
+        "soft": "#FFFBEB",
+        "border": "#FDE68A",
+    },
+]
+
 TEMPLATE = """<!doctype html>
 <html><head><meta charset="utf-8"><style>
 * {{ box-sizing: border-box; margin: 0; padding: 0; }}
 html, body {{
-  width: 1220px;
-  height: 760px;
-  background: #191918;
-  color: #EEEDE8;
+  width: 1120px;
+  height: 600px;
+  background: #FFFFFF;
+  color: #141413;
   font-family: "Noto Sans SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
@@ -32,341 +87,338 @@ html, body {{
 .serif {{ font-family: "Noto Serif SC", Georgia, serif; }}
 .mono  {{ font-family: "Cascadia Code", "JetBrains Mono", "Consolas", monospace; }}
 
-.canvas {{
-  position: relative;
-  width: 100%;
-  height: 100%;
-  background: #191918;
-  padding: 20px 28px 18px;
+.frame {{
+  width: 1120px;
+  height: 600px;
+  background: #FFFFFF;
+  padding: 26px 34px 22px;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
 }}
-.header {{
+
+/* Header */
+.head {{
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  padding-bottom: 11px;
-  border-bottom: 1px solid #302F2C;
-  margin-bottom: 13px;
+  padding-bottom: 14px;
+  border-bottom: 1.5px solid #ECEAE4;
 }}
-.header-left {{ display: flex; align-items: center; gap: 12px; }}
-.prompt-glyph {{ font-size: 23px; font-weight: 700; color: #D97757; line-height: 1; }}
-.header h1 {{ font-size: 22px; font-weight: 700; color: #F4F3EE; letter-spacing: 0.3px; }}
-.header p  {{ margin-top: 3px; font-size: 12px; color: #A8A69E; }}
-.step-pill {{
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 12px;
-  border-radius: 99px;
-  background: #232321;
-  border: 1px solid #3A3934;
-  font-size: 12px;
+.head h1 {{
+  font-size: 25px;
   font-weight: 700;
-  color: #E88D6D;
+  color: #141413;
+  letter-spacing: 0.2px;
 }}
-.live-dot {{
-  width: 8px; height: 8px; border-radius: 50%;
-  background: #D97757;
-  box-shadow: 0 0 8px #D97757;
+.head p {{
+  margin-top: 4px;
+  font-size: 13.5px;
+  color: #6B6A65;
+}}
+.stage-badge {{
+  font-size: 14px;
+  font-weight: 700;
+  color: {color};
+  background: {soft};
+  border: 1.5px solid {border};
+  padding: 6px 14px;
+  border-radius: 99px;
 }}
 
-.seq-wrap {{
+/* 5-Node Horizontal Pipeline */
+.flow-area {{
   position: relative;
-  height: 596px;
-  flex-shrink: 0;
-}}
-.lanes-head {{
-  display: grid;
-  grid-template-columns: 82px repeat(7, 1fr);
-  gap: 10px;
+  height: 175px;
+  display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+}}
+.node {{
   position: relative;
   z-index: 3;
+  width: 192px;
+  height: 118px;
+  border-radius: 14px;
+  background: #F7F6F2;
+  border: 1.5px solid #E5E3DC;
+  padding: 14px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  opacity: 0.45;
 }}
-.lane-card {{
-  background: #232321;
-  border: 1px solid #383733;
-  border-radius: 9px;
-  padding: 7px 4px;
-  text-align: center;
+.node.active {{
+  opacity: 1.0;
+  background: #FFFFFF;
+  border: 2px solid {color};
+  box-shadow: 0 8px 24px rgba(20, 20, 19, 0.08);
 }}
-.lane-card.active {{
-  background: #2C2926;
-  border-color: #D97757;
-  box-shadow: 0 0 0 1px rgba(217,119,87,0.35);
+.node-num {{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #EAE8E0;
+  color: #5E5D59;
 }}
-.lane-card .t {{ font-size: 12.5px; font-weight: 700; color: #F4F3EE; }}
-.lane-card .s {{ font-size: 10.8px; color: #A8A69E; margin-top: 1px; }}
-.lc-clay  {{ border-top: 3px solid #D97757; }}
-.lc-steel {{ border-top: 3px solid #7DA6C7; }}
-.lc-sage  {{ border-top: 3px solid #7EB89E; }}
-.lc-sand  {{ border-top: 3px solid #DFB56A; }}
-.lc-stone {{ border-top: 3px solid #9B988F; }}
-
-.phase-band {{
-  position: absolute;
-  left: 0; right: 0;
-  border-radius: 9px;
-  border: 1px solid #2B2A27;
+.node.active .node-num {{
+  background: {color};
+  color: #FFFFFF;
+}}
+.node-head {{
   display: flex;
   align-items: center;
-  padding-left: 8px;
-  z-index: 1;
+  justify-content: space-between;
 }}
-.phase-lbl {{
-  width: 70px;
-  font-size: 10.8px;
+.node-port {{
+  font-size: 11.5px;
   font-weight: 700;
-  line-height: 1.35;
-  text-align: center;
-  padding: 5px 3px;
-  border-radius: 6px;
+  color: #73726C;
 }}
-svg#seq-svg {{
+.node.active .node-port {{
+  color: {color};
+}}
+.node-title {{
+  font-size: 16px;
+  font-weight: 700;
+  color: #141413;
+  margin-top: 6px;
+}}
+.node-sub {{
+  font-size: 12px;
+  color: #6B6A65;
+}}
+
+svg#flow-svg {{
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 4;
+  z-index: 2;
   pointer-events: none;
 }}
 
-/* Bottom editorial timeline scrubber */
-.scrubber {{
-  margin-top: 10px;
-  background: #232321;
-  border: 1px solid #353430;
-  border-radius: 10px;
-  padding: 9px 16px 8px;
+/* Spotlight Logic Card */
+.spotlight {{
+  background: {soft};
+  border: 1.5px solid {border};
+  border-left: 5px solid {color};
+  border-radius: 14px;
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }}
-.track-row {{
+.spot-top {{
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
 }}
-.track-bar {{
-  position: relative;
-  flex: 1;
-  height: 6px;
-  border-radius: 99px;
-  background: #33322E;
+.spot-title {{
+  font-size: 18.5px;
+  font-weight: 700;
+  color: #141413;
 }}
-.track-fill {{
+.spot-metric {{
+  font-size: 12.5px;
+  font-weight: 700;
+  color: {color};
+  background: #FFFFFF;
+  border: 1px solid {border};
+  padding: 4px 12px;
+  border-radius: 99px;
+  white-space: nowrap;
+}}
+.spot-cmd {{
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 13px;
+  font-weight: 700;
+  color: #141413;
+  background: #FFFFFF;
+  border: 1px solid #E2DFD5;
+  padding: 4px 11px;
+  border-radius: 7px;
+}}
+.spot-desc {{
+  font-size: 14px;
+  color: #3D3C38;
+  line-height: 1.55;
+}}
+
+/* Clean Editorial Timeline Scrubber */
+.timeline {{
+  background: #FAF9F5;
+  border: 1.5px solid #E5E3DC;
+  border-radius: 12px;
+  padding: 12px 20px 10px;
+}}
+.bar-track {{
+  position: relative;
+  height: 7px;
+  border-radius: 99px;
+  background: #E7E5DD;
+}}
+.bar-fill {{
   position: absolute;
   left: 0; top: 0; bottom: 0;
   border-radius: 99px;
-  background: linear-gradient(90deg, #D97757, #DFB56A);
+  background: {color};
   width: {pct:.1f}%;
 }}
-.track-knob {{
+.bar-knob {{
   position: absolute;
   top: 50%;
   left: {pct:.1f}%;
   transform: translate(-50%, -50%);
-  width: 14px; height: 14px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
-  background: #D97757;
-  border: 2.5px solid #F4F3EE;
+  background: {color};
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.25);
 }}
-.track-ticks {{
-  display: flex;
-  justify-content: space-between;
-  margin-top: 6px;
-  font-size: 10.8px;
-  color: #9B988F;
+.ticks {{
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 9px;
+  font-size: 12.5px;
+  color: #8A8881;
 }}
-.tick-on {{ color: #E88D6D; font-weight: 700; }}
+.ticks span {{ text-align: center; }}
+.ticks span:first-child {{ text-align: left; }}
+.ticks span:last-child {{ text-align: right; }}
+.ticks .on {{ color: {color}; font-weight: 700; }}
 </style></head>
 <body>
-<div class="canvas">
-  <div class="header">
-    <div class="header-left">
-      <div class="prompt-glyph mono">❯</div>
-      <div>
-        <h1 class="serif">六步巡检端到端业务交互时序</h1>
-        <p>人工遥控 · STM32 50 ms 级联闭环 · 到点双摄全幅取证 · PipeWire HDMI 语音播报 · 自动导出 A4 PDF</p>
-      </div>
+<div class="frame">
+  <div class="head">
+    <div>
+      <h1 class="serif">六步巡检端到端工作流 · 动态逻辑演示</h1>
+      <p>聚焦 4 大核心阶段：启程自检播报 → 遥控速度闭环 → 到点双摄取证 → 批次汇总与 A4 PDF 报告</p>
     </div>
-    <div class="step-pill mono">
-      <span class="live-dot"></span>
-      <span>{pill_text}</span>
-    </div>
+    <div class="stage-badge mono">{tag}</div>
   </div>
 
-  <div class="seq-wrap" id="seq-wrap">
-    <div class="lanes-head">
-      <div></div>
-      <div class="lane-card lc-stone" id="lane-0"><div class="t">巡检操作员</div><div class="s">车屏 / 手机</div></div>
-      <div class="lane-card lc-clay"  id="lane-1"><div class="t mono">manual_flow</div><div class="s mono">:8010</div></div>
-      <div class="lane-card lc-steel" id="lane-2"><div class="t mono">sensor_reader</div><div class="s mono">:8002</div></div>
-      <div class="lane-card lc-steel" id="lane-3"><div class="t mono">STM32F103</div><div class="s">实时电控</div></div>
-      <div class="lane-card lc-sage"  id="lane-4"><div class="t">双摄推流</div><div class="s mono">:8001 / :8013</div></div>
-      <div class="lane-card lc-sage"  id="lane-5"><div class="t mono">defect_service</div><div class="s mono">:8003</div></div>
-      <div class="lane-card lc-sand"  id="lane-6"><div class="t mono">PipeWire</div><div class="s">HDMI 音频</div></div>
+  <div class="flow-area" id="flow-area">
+    <div class="node {n0}" id="n0">
+      <div class="node-head"><span class="node-num mono">1</span><span class="node-port mono">Web / 车屏</span></div>
+      <div><div class="node-title">巡检操作员</div><div class="node-sub">手机遥控 / 车载触控</div></div>
+    </div>
+    <div class="node {n1}" id="n1">
+      <div class="node-head"><span class="node-num mono">2</span><span class="node-port mono">:8010</span></div>
+      <div><div class="node-title">流程调度页</div><div class="node-sub">manual_flow · 急停锁</div></div>
+    </div>
+    <div class="node {n2}" id="n2">
+      <div class="node-head"><span class="node-num mono">3</span><span class="node-port mono">:8002 / UART</span></div>
+      <div><div class="node-title">STM32 闭环</div><div class="node-sub">50 ms PI · 18 kHz PWM</div></div>
+    </div>
+    <div class="node {n3}" id="n3">
+      <div class="node-head"><span class="node-num mono">4</span><span class="node-port mono">:8001 / :8003</span></div>
+      <div><div class="node-title">双摄裂缝取证</div><div class="node-sub">IMX219 + USB · SQLite</div></div>
+    </div>
+    <div class="node {n4}" id="n4">
+      <div class="node-head"><span class="node-num mono">5</span><span class="node-port mono">HDMI / PDF</span></div>
+      <div><div class="node-title">语音与报告</div><div class="node-sub">PipeWire + A4 PDF</div></div>
     </div>
 
-    <div class="phase-band" style="top:60px; height:106px; background:#201F1D;">
-      <div class="phase-lbl" style="color:#E88D6D; background:#2D2522;">阶段 ①<br>启程播报</div>
-    </div>
-    <div class="phase-band" style="top:174px; height:128px; background:#1E2022;">
-      <div class="phase-lbl" style="color:#8FB5D4; background:#242A30;">阶段 ②<br>遥控闭环</div>
-    </div>
-    <div class="phase-band" style="top:310px; height:186px; background:#1D211F;">
-      <div class="phase-lbl" style="color:#8BC4AA; background:#232C28;">阶段 ③④<br>到点双摄<br>取证播报</div>
-    </div>
-    <div class="phase-band" style="top:504px; height:90px; background:#21201C;">
-      <div class="phase-lbl" style="color:#E5C27D; background:#2E2A21;">阶段 ⑤⑥<br>返航报告</div>
-    </div>
-
-    <svg id="seq-svg">
+    <svg id="flow-svg">
       <defs>
-        <marker id="m-clay"  viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1.5 L9 5 L0 8.5z" fill="#D97757"/></marker>
-        <marker id="m-steel" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1.5 L9 5 L0 8.5z" fill="#7DA6C7"/></marker>
-        <marker id="m-sage"  viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1.5 L9 5 L0 8.5z" fill="#7EB89E"/></marker>
-        <marker id="m-sand"  viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1.5 L9 5 L0 8.5z" fill="#DFB56A"/></marker>
+        <marker id="arr-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1.5 L9 5 L0 8.5z" fill="#D4D1C7"/></marker>
+        <marker id="arr-act"  viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1.5 L9 5 L0 8.5z" fill="{color}"/></marker>
       </defs>
     </svg>
   </div>
 
-  <div class="scrubber">
-    <div class="track-row">
-      <span class="mono" style="font-size:11px; color:#D97757; font-weight:700;">TIMELINE</span>
-      <div class="track-bar">
-        <div class="track-fill"></div>
-        <div class="track-knob"></div>
-      </div>
-      <span class="mono" style="font-size:11px; color:#A8A69E;">{active_label}</span>
+  <div class="spotlight">
+    <div class="spot-top">
+      <div class="spot-title">{title}</div>
+      <div class="spot-metric">{metric}</div>
     </div>
-    <div class="track-ticks">
+    <div class="spot-cmd mono">{cmd}</div>
+    <div class="spot-desc">{desc}</div>
+  </div>
+
+  <div class="timeline">
+    <div class="bar-track">
+      <div class="bar-fill"></div>
+      <div class="bar-knob"></div>
+    </div>
+    <div class="ticks">
       <span class="{t1}">① 启程语音播报</span>
       <span class="{t2}">② 遥控与 50 ms 闭环</span>
-      <span class="{t3}">③④ 到点双摄全幅取证</span>
-      <span class="{t4}">⑤⑥ 返航与 A4 PDF 导出</span>
+      <span class="{t3}">③ 到点双摄取证</span>
+      <span class="{t4}">④ 返航与 A4 PDF</span>
     </div>
   </div>
 </div>
 
 <script>
-const ACTIVE_STEP = {step};
+const EDGES = {edges_js};
+const PACKET_T = {packet_t};
+const ACT_COLOR = "{color}";
+
 window.addEventListener('load', () => {{
-  const wrap = document.getElementById('seq-wrap').getBoundingClientRect();
-  const svg = document.getElementById('seq-svg');
-  const xs = [];
-  document.querySelectorAll('.lane-card').forEach(el => {{
-    const r = el.getBoundingClientRect();
-    const cx = (r.left + r.right)/2 - wrap.left;
-    xs.push(cx);
+  const area = document.getElementById('flow-area').getBoundingClientRect();
+  const svg = document.getElementById('flow-svg');
+  const box = i => {{
+    const r = document.getElementById('n' + i).getBoundingClientRect();
+    return {{
+      l: r.left - area.left, r: r.right - area.left,
+      t: r.top - area.top, b: r.bottom - area.top,
+      cx: (r.left + r.right)/2 - area.left,
+      cy: (r.top + r.bottom)/2 - area.top
+    }};
+  }};
+
+  // Faint backbone connectors between adjacent nodes
+  for (let i = 0; i < 4; i++) {{
+    const a = box(i), b = box(i + 1);
     const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-    l.setAttribute('x1', cx); l.setAttribute('y1', r.bottom - wrap.top + 3);
-    l.setAttribute('x2', cx); l.setAttribute('y2', 596);
-    l.setAttribute('stroke', '#34332F'); l.setAttribute('stroke-width', '1.1');
-    l.setAttribute('stroke-dasharray', '4,4');
+    l.setAttribute('x1', a.r + 2); l.setAttribute('y1', a.cy);
+    l.setAttribute('x2', b.l - 5); l.setAttribute('y2', b.cy);
+    l.setAttribute('stroke', '#E2DFD5'); l.setAttribute('stroke-width', '2');
+    l.setAttribute('marker-end', 'url(#arr-gray)');
     svg.appendChild(l);
-  }});
-
-  const COL = {{ clay:'#D97757', steel:'#7DA6C7', sage:'#7EB89E', sand:'#DFB56A' }};
-  const STEPS = [
-    [1, 0, 1, 86,  '点击「开始巡检」', 'clay', false],
-    [2, 1, 5, 117, 'POST /speak（开场语音播报）', 'clay', false],
-    [3, 5, 6, 148, '检测 sink / 自愈 → pw-play', 'sand', false],
-    [4, 0, 2, 198, '遥控行进（/cmd 或 Wi-Fi FF 帧）', 'steel', false],
-    [5, 2, 3, 228, 'USART1 下发 $C,vL,vR (115200)', 'steel', false],
-    [6, 3, 3, 258, '50 ms 级联 PI 闭环 + 18 kHz PWM', 'steel', false],
-    [7, 3, 2, 288, '10 Hz 上报 #TH=...,DIST=...,VL/VR', 'steel', true],
-    [8, 0, 1, 332, '到达检查点，点击「拍照取证」', 'sage', false],
-    [9, 1, 5, 359, 'GET /capture?cam=top&quiet=1 & side', 'sage', false],
-    [10,5, 4, 386, '拉取顶板 /snap_full (3280×2464) & 侧壁帧', 'sage', false],
-    [11,4, 5, 412, '返回原始高清图像', 'sage', true],
-    [12,5, 5, 438, 'TinyU-Net / 形态学分割 + SQLite', 'sage', false],
-    [13,5, 1, 464, '返回缺陷统计（count / width_mm / annot）', 'sage', true],
-    [14,5, 6, 486, '播报站点结论（p1_ok / p1_crack）', 'sand', false],
-    [15,0, 1, 526, '返回起点，点击「结束并生成报告」', 'clay', false],
-    [16,1, 5, 552, 'GET /report.pdf?since=<start_ts>', 'clay', false],
-    [17,5, 0, 580, '无头 Chromium 渲染输出单趟 A4 PDF 巡检报告', 'sand', true],
-  ];
-
-  // Highlight active swimlanes for current step
-  if (ACTIVE_STEP >= 1 && ACTIVE_STEP <= 17) {{
-    const cur = STEPS[ACTIVE_STEP - 1];
-    document.getElementById('lane-' + cur[1]).classList.add('active');
-    document.getElementById('lane-' + cur[2]).classList.add('active');
   }}
 
-  STEPS.forEach(([num, from, to, y, text, tone, dashed]) => {{
-    const isAll = ACTIVE_STEP === 18;
-    const isCurrent = num === ACTIVE_STEP;
-    const isPast = isAll || num < ACTIVE_STEP;
-    const opacity = isCurrent ? 1.0 : (isPast ? 0.78 : 0.14);
-    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    g.setAttribute('opacity', opacity);
-    const c = COL[tone];
-
-    if (from === to) {{
-      const x = xs[from];
-      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      p.setAttribute('d', `M ${{x}} ${{y-7}} L ${{x+36}} ${{y-7}} L ${{x+36}} ${{y+9}} L ${{x+5}} ${{y+9}}`);
-      p.setAttribute('fill', 'none'); p.setAttribute('stroke', c);
-      p.setAttribute('stroke-width', isCurrent ? '2.6' : '1.7');
-      p.setAttribute('marker-end', `url(#m-${{tone}})`);
-      g.appendChild(p);
-
-      const cir = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      cir.setAttribute('cx', x); cir.setAttribute('cy', y - 7); cir.setAttribute('r', isCurrent ? '10.5' : '9');
-      cir.setAttribute('fill', c); cir.setAttribute('stroke', isCurrent ? '#F4F3EE' : '#191918');
-      cir.setAttribute('stroke-width', '1.8');
-      g.appendChild(cir);
-
-      const nt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      nt.setAttribute('x', x); nt.setAttribute('y', y - 3.5);
-      nt.setAttribute('text-anchor', 'middle'); nt.setAttribute('font-size', '9.5');
-      nt.setAttribute('font-weight', '700'); nt.setAttribute('fill', '#191918');
-      nt.textContent = num;
-      g.appendChild(nt);
-
-      const tx = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      tx.setAttribute('x', x + 44); tx.setAttribute('y', y + 4);
-      tx.setAttribute('font-size', isCurrent ? '12.8' : '12.0');
-      tx.setAttribute('fill', isCurrent ? '#FFFFFF' : '#EEEDE8');
-      tx.setAttribute('font-weight', isCurrent ? '700' : '500');
-      tx.textContent = text;
-      g.appendChild(tx);
+  // Active stage connectors + animated moving packet dot
+  EDGES.forEach(([u, v]) => {{
+    const a = box(u), b = box(v);
+    let pathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    if (Math.abs(v - u) === 1) {{
+      pathEl.setAttribute('d', `M ${{a.r + 2}} ${{a.cy}} L ${{b.l - 5}} ${{b.cy}}`);
     }} else {{
-      const x1 = xs[from], x2 = xs[to];
-      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      line.setAttribute('x1', x1); line.setAttribute('y1', y);
-      line.setAttribute('x2', x2 + (x2 > x1 ? -5 : 5)); line.setAttribute('y2', y);
-      line.setAttribute('stroke', c);
-      line.setAttribute('stroke-width', isCurrent ? '2.8' : '1.7');
-      if (dashed) line.setAttribute('stroke-dasharray', '5,4');
-      line.setAttribute('marker-end', `url(#m-${{tone}})`);
-      g.appendChild(line);
-
-      const bx = x1 + (x2 > x1 ? 16 : -16);
-      const cir = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      cir.setAttribute('cx', bx); cir.setAttribute('cy', y); cir.setAttribute('r', isCurrent ? '10.5' : '9');
-      cir.setAttribute('fill', c); cir.setAttribute('stroke', isCurrent ? '#F4F3EE' : '#191918');
-      cir.setAttribute('stroke-width', '1.8');
-      g.appendChild(cir);
-
-      const nt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      nt.setAttribute('x', bx); nt.setAttribute('y', y + 3.5);
-      nt.setAttribute('text-anchor', 'middle'); nt.setAttribute('font-size', '9.5');
-      nt.setAttribute('font-weight', '700'); nt.setAttribute('fill', '#191918');
-      nt.textContent = num;
-      g.appendChild(nt);
-
-      const xm = (x1 + x2) / 2;
-      const tx = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      tx.setAttribute('x', xm); tx.setAttribute('y', y - 6);
-      tx.setAttribute('text-anchor', 'middle');
-      tx.setAttribute('font-size', isCurrent ? '13.0' : '12.0');
-      tx.setAttribute('fill', isCurrent ? '#FFFFFF' : '#EEEDE8');
-      tx.setAttribute('font-weight', isCurrent ? '700' : '500');
-      tx.textContent = text;
-      g.appendChild(tx);
+      // Clean overhead arc for non-adjacent jumps (e.g. 1->4 or 0->2)
+      const yArc = Math.min(a.t, b.t) - 22;
+      pathEl.setAttribute('d', `M ${{a.cx}} ${{a.t - 2}} Q ${{(a.cx + b.cx)/2}} ${{yArc - 16}}, ${{b.cx}} ${{b.t - 5}}`);
     }}
-    svg.appendChild(g);
+    pathEl.setAttribute('fill', 'none');
+    pathEl.setAttribute('stroke', ACT_COLOR);
+    pathEl.setAttribute('stroke-width', '2.8');
+    pathEl.setAttribute('marker-end', 'url(#arr-act)');
+    svg.appendChild(pathEl);
+
+    // Moving signal packet dot along the active path
+    const len = pathEl.getTotalLength();
+    const pt = pathEl.getPointAtLength(len * PACKET_T);
+    const halo = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    halo.setAttribute('cx', pt.x); halo.setAttribute('cy', pt.y); halo.setAttribute('r', '9');
+    halo.setAttribute('fill', ACT_COLOR); halo.setAttribute('opacity', '0.22');
+    svg.appendChild(halo);
+
+    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y); dot.setAttribute('r', '5');
+    dot.setAttribute('fill', ACT_COLOR); dot.setAttribute('stroke', '#FFFFFF'); dot.setAttribute('stroke-width', '2');
+    svg.appendChild(dot);
   }});
 }});
 </script>
@@ -374,63 +426,57 @@ window.addEventListener('load', () => {{
 """
 
 
-def render_gif():
-    w, h = 1220, 760
+def render_all():
+    w, h = 1120, 600
     frames = []
     durations = []
 
     with tempfile.TemporaryDirectory() as td:
         td = Path(td)
-        # Render steps 1..17 plus final complete hold (18)
-        for step in range(1, 19):
-            pct = min(100.0, (step / 17.0) * 100.0)
-            if step <= 3:
-                t1, t2, t3, t4, lbl = "tick-on", "", "", "", "Phase 1/4"
-            elif step <= 7:
-                t1, t2, t3, t4, lbl = "", "tick-on", "", "", "Phase 2/4"
-            elif step <= 14:
-                t1, t2, t3, t4, lbl = "", "", "tick-on", "", "Phase 3/4"
-            else:
-                t1, t2, t3, t4, lbl = "", "", "", "tick-on", "Phase 4/4"
+        idx = 0
+        for s_i, st in enumerate(STAGES):
+            # 4 smooth packet-motion frames per stage (t = 0.15, 0.42, 0.70, 0.92)
+            sub_ts = [0.15, 0.42, 0.70, 0.92]
+            for sub_i, pt in enumerate(sub_ts):
+                idx += 1
+                pct = ((s_i + (sub_i + 1) / len(sub_ts)) / len(STAGES)) * 100.0
+                nodes_cls = {f"n{k}": ("active" if k in st["active_nodes"] else "") for k in range(5)}
+                ticks_cls = {f"t{k+1}": ("on" if k == s_i else "") for k in range(4)}
 
-            pill_text = f"STEP {step:02d} / 17" if step <= 17 else "COMPLETE · 17 / 17"
-            if step == 18:
-                t1 = t2 = t3 = t4 = "tick-on"
-                lbl = "ALL DONE ✓"
+                html = TEMPLATE.format(
+                    tag=st["tag"], title=st["title"], cmd=st["cmd"], desc=st["desc"],
+                    metric=st["metric"], color=st["color"], soft=st["soft"], border=st["border"],
+                    pct=pct, edges_js=str([list(e) for e in st["edges"]]), packet_t=pt,
+                    **nodes_cls, **ticks_cls,
+                )
+                hp = td / f"f{idx:02d}.html"
+                pp = td / f"f{idx:02d}.png"
+                hp.write_text(html, encoding="utf-8")
 
-            html = TEMPLATE.format(
-                step=step, pct=pct, pill_text=pill_text, active_label=lbl,
-                t1=t1, t2=t2, t3=t3, t4=t4,
-            )
-            hp = td / f"s{step:02d}.html"
-            pp = td / f"s{step:02d}.png"
-            hp.write_text(html, encoding="utf-8")
+                cmd = [
+                    EDGE, "--headless=new", "--disable-gpu", "--hide-scrollbars",
+                    f"--window-size={w},{h}", "--force-device-scale-factor=1",
+                    f"--screenshot={str(pp)}", hp.as_uri(),
+                ]
+                res = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+                if res.returncode != 0:
+                    raise RuntimeError(res.stderr)
 
-            cmd = [
-                EDGE, "--headless=new", "--disable-gpu", "--hide-scrollbars",
-                f"--window-size={w},{h}", "--force-device-scale-factor=1",
-                f"--screenshot={str(pp)}", hp.as_uri(),
-            ]
-            res = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
-            if res.returncode != 0:
-                raise RuntimeError(f"Edge failed at step {step}: {res.stderr}")
-
-            im = Image.open(pp).convert("RGB").quantize(colors=128, method=Image.Quantize.MEDIANCUT)
-            frames.append(im)
-            durations.append(720 if step <= 17 else 2800)
+                im = Image.open(pp).convert("RGB")
+                # Save Stage 3 last frame as clean static PNG fallback too
+                if s_i == 2 and sub_i == 3:
+                    im.save(OUT / "diag2-inspection-sequence.png", optimize=True)
+                frames.append(im.quantize(colors=96, method=Image.Quantize.MEDIANCUT))
+                # Pause longer on the final frame of each stage so reader reads the Spotlight Card effortlessly
+                durations.append(1650 if sub_i == len(sub_ts) - 1 else 360)
 
     out_gif = OUT / "diag2-inspection-sequence.gif"
     frames[0].save(
-        out_gif,
-        save_all=True,
-        append_images=frames[1:],
-        duration=durations,
-        loop=0,
-        optimize=True,
+        out_gif, save_all=True, append_images=frames[1:],
+        duration=durations, loop=0, optimize=True,
     )
-    size_kb = out_gif.stat().st_size / 1024
-    print(f"Saved {out_gif.name}: {len(frames)} frames, {w}x{h}, {size_kb:.1f} KB")
+    print(f"Saved {out_gif.name}: {len(frames)} frames, {w}x{h}, {out_gif.stat().st_size/1024:.1f} KB")
 
 
 if __name__ == "__main__":
-    render_gif()
+    render_all()
