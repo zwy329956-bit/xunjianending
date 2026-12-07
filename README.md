@@ -238,22 +238,22 @@ CREATE TABLE defects (
 - **真实 `dt` 级联 PI 控制律**：主循环以 **50 ms** 为更新门槛，按 `Encoder_Ms()` 实测时间间隔 $\Delta t$ 计算真实轮速（$\Delta t > 400\text{ ms}$ 保护置零），取代写死周期导致的 14% 测速系统偏差。目标反号（原地转向）走左右轮独立 PI（`rd_speed_to_pwm()`）；同向行驶时采用「前馈 + 均速 PI + 左右差速同步 PI」级联结构（`rd_ctrl()`）解决双轮独立 PI 互搏问题：
 
 $$
-v_{\text{ref}} = \frac{v_{L,\text{ref}} + v_{R,\text{ref}}}{2}, \qquad v_{\text{avg}} = \frac{v_L + v_R}{2}, \qquad u_{\text{base}} = k_{\text{ff}} \cdot v_{\text{ref}} + \operatorname{PI}_{\text{avg}}(v_{\text{ref}} - v_{\text{avg}})
+v_{\text{ref}} = \frac{v_{L,\text{ref}} + v_{R,\text{ref}}}{2}, \qquad v_{\text{avg}} = \frac{v_L + v_R}{2}, \qquad u_{\text{base}} = k_{\text{ff}} \cdot v_{\text{ref}} + \mathrm{PI}_{\text{avg}}(v_{\text{ref}} - v_{\text{avg}})
 $$
 
 $$
-u_{\text{trim}} = \operatorname{clamp}\big(\operatorname{PI}_{\text{diff}}(v_L - v_R),\ -u_{\text{lim}},\ u_{\text{lim}}\big), \qquad \text{PWM}_L = \operatorname{rd\_clamp}(u_{\text{base}} - u_{\text{trim}}), \qquad \text{PWM}_R = \operatorname{rd\_clamp}(u_{\text{base}} + u_{\text{trim}})
+u_{\text{trim}} = \mathrm{clamp}\big(\mathrm{PI}_{\text{diff}}(v_L - v_R), -u_{\text{lim}}, u_{\text{lim}}\big), \qquad \text{PWM}_L = \mathrm{rd\_clamp}(u_{\text{base}} - u_{\text{trim}}), \qquad \text{PWM}_R = \mathrm{rd\_clamp}(u_{\text{base}} + u_{\text{trim}})
 $$
 
   | 符号 | 含义 | 单位 / 固件对应（[`main.c`](firmware/stm32/User/main.c)） |
   | :---: | :--- | :--- |
-  | $v_{L,\text{ref}},\ v_{R,\text{ref}}$ | 左、右轮目标速度 | `counts/s`（`s_rd_tgt_l`, `s_rd_tgt_r`，范围 ±4300） |
-  | $v_{\text{ref}},\ v_{\text{avg}}$ | 目标均值与实测均值速度 | `counts/s`（`tgt`, `spd`） |
-  | $v_L,\ v_R$ | 按真实 $\Delta t$ 换算的左、右轮实测速度 | `counts/s`（`spdl`, `spdr`） |
+  | $v_{L,\text{ref}}, v_{R,\text{ref}}$ | 左、右轮目标速度 | `counts/s`（`s_rd_tgt_l`, `s_rd_tgt_r`，范围 ±4300） |
+  | $v_{\text{ref}}, v_{\text{avg}}$ | 目标均值与实测均值速度 | `counts/s`（`tgt`, `spd`） |
+  | $v_L, v_R$ | 按真实 $\Delta t$ 换算的左、右轮实测速度 | `counts/s`（`spdl`, `spdr`） |
   | $k_{\text{ff}}$ | 速度前馈系数 | 无量纲（`s_ff_pct / 100`，默认 `0.30`） |
   | $u_{\text{base}}$ | 两轮共用的基础驱动量（前馈 + 均速 PI） | PWM 占空比计数（限幅 ±1000） |
-  | $u_{\text{trim}},\ u_{\text{lim}}$ | 左右差速同步补偿量及其动态限幅 | PWM 计数（$u_{\text{lim}} = \min(s_{\text{trim\_lim}} + |v_{\text{ref}}|/6,\ 800)$，默认底限 `300`） |
-  | $\text{PWM}_L,\ \text{PWM}_R$ | 经死区与上下限钳位（`rd_clamp`）后的最终输出 | PWM CCR 值（死区底 200，上限 1000） |
+  | $u_{\text{trim}}, u_{\text{lim}}$ | 左右差速同步补偿量及其动态限幅 | PWM 计数（$u_{\text{lim}} = \min(s_{\text{trim\_lim}} + |v_{\text{ref}}|/6, 800)$，默认底限 `300`） |
+  | $\text{PWM}_L, \text{PWM}_R$ | 经死区与上下限钳位（`rd_clamp`）后的最终输出 | PWM CCR 值（死区底 200，上限 1000） |
 
 - **多源控制权与失联安全边界**：
   - 串口来源（`s_src == 1`）下至少一轮目标非零且 `now - s_rd_last > 600 ms` 时自动清零轮速目标；`$C/$P/$M/$B` 与 Wi-Fi 帧均刷新 `s_rd_last`。
@@ -288,11 +288,11 @@ $$
 
   | 符号 | 含义 | 单位 / 实测标定值（[`wheel_odom.py`](pi/wheel_odom.py)） |
   | :---: | :--- | :--- |
-  | $v_L,\ v_R$ | 去重后的左、右轮编码器速度 | `counts/s`（来自 `/data` 遥测 `vl`, `vr`） |
+  | $v_L, v_R$ | 去重后的左、右轮编码器速度 | `counts/s`（来自 `/data` 遥测 `vl`, `vr`） |
   | $\Delta t$ | 相邻两帧不同 `ts` 遥测的时间差 | `s`（单次积分上限 `MAX_DT = 0.30 s`） |
   | $\text{CPM}$ | 每米编码器脉冲数（`COUNTS_PER_M`） | `counts/m`（实测标定 **8860**，代码回退默认 `5000`） |
   | $W_{\text{eff}}$ | 履带转向有效轨距（`WHEEL_BASE`） | `m`（原地转圈反推 **0.245 m**，几何间距 `0.185 m`） |
-  | $\Delta s,\ \Delta \theta$ | 单步中心弧长位移与航向角增量 | `m` / `rad`（采用中点航向 $\theta_k + \Delta\theta/2$ 积分） |
+  | $\Delta s, \Delta \theta$ | 单步中心弧长位移与航向角增量 | `m` / `rad`（采用中点航向 $\theta_k + \Delta\theta/2$ 积分） |
   | $(x_k, y_k, \theta_k)$ | 第 $k$ 步在 `odom` 坐标系下的平面位姿 | `m`, `m`, `rad` |
 
 - **履带有效轨距建模**：履带原地转向存在显著接地滑移与刮擦，直接使用机械几何轮距 `0.185 m` 会导致航向角严重低估。通过原地整圈标定反推出**有效轨距 $W_{\text{eff}} = 0.245\text{ m}$**（较几何值大 32%），直线 66.5 cm / 203 cm 两段卷尺互证定出 **$\text{CPM} = 8860\text{ counts/m}$**（与理论值 $1804 / 0.204 = 8843$ 仅差 0.19%）。
