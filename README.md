@@ -2,6 +2,8 @@
   <h1>轮曲 · 井巷巡航系统</h1>
   <p><strong>面向模拟煤矿井巷的多模态移动巡检、二维激光建图与视觉取证机器人系统</strong></p>
   <p>
+    <a href="https://robot.qinxuan.xyz/"><img alt="Live Site · robot.qinxuan.xyz" src="https://img.shields.io/badge/Live%20Site-robot.qinxuan.xyz-C85D3B?style=flat-square"></a>
+    <a href="https://github.com/zwy329956-bit/Mine-Inspection-Rover-Raspberry-Pi-5"><img alt="Pi 5 Frontend & Backend · Companion Repo" src="https://img.shields.io/badge/Pi%205%20UI%20%26%20Backend-Mine--Inspection--Rover--Raspberry--Pi--5-2E6844?style=flat-square"></a>
     <img alt="MCU · STM32F103" src="https://img.shields.io/badge/MCU-STM32F103-2563A8?style=flat-square">
     <img alt="Edge · Raspberry Pi 5" src="https://img.shields.io/badge/Edge-Raspberry%20Pi%205-C51A4A?style=flat-square">
     <img alt="Firmware · Embedded C" src="https://img.shields.io/badge/Firmware-Embedded%20C-00599C?style=flat-square">
@@ -33,6 +35,22 @@
 **轮曲（Lunqu）**是一套以 **STM32F103 实时电控底层** 与 **Raspberry Pi 5 边缘计算平台** 为双核心的模拟煤矿巷道履带巡检原型系统。项目完整打通了从**裸机嵌入式 C 电机闭环与多传感采集、三路独立串口总线、Docker 容器化 ROS 2 Jazzy 二维激光 SLAM、顶板/侧壁双摄视觉裂缝取证、离线中文语音交互与回声抑制、车载 1024×600 HDMI Kiosk 界面，到 SQLite 缺陷归档与无头 Chromium A4 PDF 自动报告**的全栈软硬件工程链路。
 
 > **演示与验证口径**：现场演示采用**人工遥控 + 到点双摄取证 + 车载 HDMI 语音播报 + 自动巡检报告生成**；二维激光建图、Cartographer 纯定位与短距离坐标闭环作为独立实验模块分别验证，完整自主往返巡检仍在分段联调阶段。
+
+<table>
+  <tr>
+    <td width="74%" valign="middle">
+      <p><strong>🔗 关联子仓与在线展示网站</strong></p>
+      <ul>
+        <li><strong>树莓派 5 车载桌面与前后端独立仓</strong>：<a href="https://github.com/zwy329956-bit/Mine-Inspection-Rover-Raspberry-Pi-5"><code>zwy329956-bit/Mine-Inspection-Rover-Raspberry-Pi-5</code></a>（含 GTK3+Cairo 透明 HUD / 悬浮 Dock、7 套暖羊皮纸与深色双主题 Web 前端、<code>:8016</code> 系统设置中心及全套实机现截 UI 图集）</li>
+        <li><strong>项目在线展示网站</strong>：<a href="https://robot.qinxuan.xyz/"><strong>https://robot.qinxuan.xyz/</strong></a>（支持手机扫码或 NFC 触碰直接打开浏览）</li>
+      </ul>
+    </td>
+    <td width="26%" align="center" valign="middle">
+      <a href="https://robot.qinxuan.xyz/"><img src="docs/img/qr-robot-qinxuan.png" width="144" alt="扫码访问项目在线展示网站 https://robot.qinxuan.xyz/"></a><br>
+      <sub><b>扫码访问在线网站</b><br><code>robot.qinxuan.xyz</code></sub>
+    </td>
+  </tr>
+</table>
 
 <p align="center">
   <a href="docs/img/robot-prototype.jpg"><img src="docs/img/robot-prototype.jpg" width="680" alt="模拟巷道中的履带样机，装有雷达、双摄和车载屏"></a><br>
